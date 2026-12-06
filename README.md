@@ -21,6 +21,7 @@ On a phone, play in landscape with the on-screen controls.
 ## Files
 - `index.html`: engine, input, title, HUD and the level list
 - `audio.js`: the music and sound effects, synthesised with Web Audio
+- `intro.js`: the opening scene, the Kestrel coming down
 - `hero.js`, `ship.js`, `title.js`, `bg.js`, `bg2.js`: the spaceman, the Kestrel, the title screen, backgrounds
 - `level*.js`: one file per level; Level 7 is split into the tower (`level7.js`), the heart (`level7h.js`),
   the chase (`level7c.js`), the Queen's court (`levelq.js`) and the finale (`levelf.js`)

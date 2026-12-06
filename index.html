@@ -185,7 +185,7 @@ function reset(){
 }
 reset();
 function beginLevel(n){ paused=false; SND.setSong(['jungle','city','palace','deep','shore','mountain','belly'][n]||'city'); loadLevel(n); scoreAtStart=score; reset(); mode='play'; showToast(CUR.hint,240); }
-function startAt(n){ partsFound=LEVELS.slice(0,n).map(L=>L.part); score=0; beginLevel(n); saveBest(n); }
+function startAt(n){ partsFound=LEVELS.slice(0,n).map(L=>L.part); score=0; saveBest(n); if(n===0){ startIntro(); return; } beginLevel(n); }   // a new game opens with the crash
 function startGame(){ if(bestLevel()>0) openSelect(); else startAt(0); }
 // end screen: continue to the next level, or back to the title after the last one
 function advance(){
@@ -200,6 +200,7 @@ const K={};
 document.addEventListener('keydown',e=>{
   SND.start();
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyW','KeyA','KeyS','KeyD'].includes(e.code)) e.preventDefault();
+  if(mode==='intro'){ if(!e.repeat&&['Space','Enter','Escape','ArrowUp','KeyW'].includes(e.code)) INT.skip=true; return; }
   if(mode==='pass'){ passKey(e); return; }
   if(mode==='select'){ selKey(e); return; }
   if(mode==='play'&&paused){ pauseKey(e); return; }
@@ -221,6 +222,7 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden) releaseAl
 for(const ev of ['pointerdown','touchend','click']) document.addEventListener(ev,()=>SND.start(),{passive:true});
 // a tap anywhere starts from the title (sound or no sound); tap the screen to replay
 document.addEventListener('pointerup',e=>{
+  if(mode==='intro'){ if(INT) INT.skip=true; return; }
   if(mode==='pass'){ if(e.target===c) passTap(canvasXY(e)); return; }
   if(mode==='select'){ if(e.target===c) selTap(canvasXY(e)); return; }
   if(mode==='play'&&e.target===c){ const q=canvasXY(e); if(paused) pauseTap(q); else if(!gameover&&inBox(q,PAUSE_BTN,6)) openPause(); return; }
@@ -368,6 +370,7 @@ function drawHUD(){
 
 // ── Update (fixed 60fps) ──────────────────
 function update(){
+  if(mode==='intro'){ updateIntro(); frame++; return; }
   if(mode==='title'||mode==='pass'||mode==='select'){ titleT++; frame++; if(passMsgT>0) passMsgT--; return; }
   if(paused){ titleT++; return; }
   frame++; blink=(blink+1)%60;
@@ -484,6 +487,7 @@ function update(){
 
 // ── Draw ──────────────────────────────────
 function draw(){
+  if(mode==='intro'){ drawIntro(); return; }
   if(mode==='title'){ drawTitle(titleT); return; }
   if(mode==='pass'){ drawPass(titleT); return; }
   if(mode==='select'){ drawSelect(titleT); return; }
@@ -810,5 +814,6 @@ requestAnimationFrame(loop);
 </script>
 <script src="title.js"></script>
 <script src="ship.js"></script>
+<script src="intro.js"></script>
 </body>
 </html>
