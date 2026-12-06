@@ -1,0 +1,29 @@
+# HOMEBOUND
+
+An Amiga-style browser platformer. A stranded spaceman crosses an alien world to recover the seven
+parts of his ship, the Kestrel, watched over by a giant sentinel.
+
+Open `index.html` in a browser. No build step, no libraries: every sprite, background and note of
+music is generated in code.
+
+**Controls:** arrows or WASD to move, Space/Up to jump, Down to drop through ledges and to use things.
+On a phone, play in landscape with the on-screen controls.
+
+## Levels
+1. The Jungle
+2. The Drowned City
+3. The Sunken Palace
+4. The Deep
+5. The Shore
+6. The Mountain
+7. The Belly of the Beast: the descent, the heart, the chase, the Queen's court, and the flight home
+
+## Files
+- `index.html`: engine, input, title, HUD and the level list
+- `audio.js`: the music and sound effects, synthesised with Web Audio
+- `hero.js`, `ship.js`, `title.js`, `bg.js`, `bg2.js`: the spaceman, the Kestrel, the title screen, backgrounds
+- `level*.js`: one file per level; Level 7 is split into the tower (`level7.js`), the heart (`level7h.js`),
+  the chase (`level7c.js`), the Queen's court (`levelq.js`) and the finale (`levelf.js`)
+
+## Before release
+Remove the testing passwords CHASE and QUEEN from `tryPass` in `index.html`.
