@@ -23,8 +23,8 @@ let Q8=null;
 function makeCourt(L){
   if(L.foot) return {stage:'foot', t:0, door:0, fade:0};
   return { stage:'court', t:0, round:1, phase:'intro', pt:0, tod:0, hp:3, fade:1, flash:0, shake:0, hints:{}, snapT:[0,0,0,0], held:false, wrig:0, shadow:0, hand:null, ft:0, blk:0,
-    mirrors:[{x:206,y:126,s:0},{x:158,y:126,s:0}],
-    queen:{x:452,y:128,dir:-1,st:'throne',t:0,cool:90,immune:0,hurt:0,waves:[],jump:null},
+    mirrors:[{x:262,y:126,s:0}],                 // one mirror, in the middle of the court: moonlight, then dawn
+    queen:{x:452,y:128,dir:-1,st:'throne',t:0,cool:90,back:0,immune:0,hurt:0,waves:[],jump:null},
     king:{x:422,dir:-1,st:'cower',t:0,carry:true,say:null,blind:0,flashT:0,cool:240},
     plate:null, hasPlate:false, beamT:0, beamCool:0, stun:0, chains:[1,1,1,1], won:null };
 }
@@ -46,7 +46,7 @@ function enterCourt(){
 }
 // a round lost, or a new one: everyone back to their places
 function courtPlaces(Q){
-  const q=Q.queen, k=Q.king; Object.assign(q,{x:380,y:QGY,dir:-1,st:'walk',t:0,cool:80,immune:60,waves:[],jump:null});
+  const q=Q.queen, k=Q.king; Object.assign(q,{x:380,y:QGY,dir:-1,st:'walk',t:0,back:0,cool:80,immune:60,waves:[],jump:null});
   Object.assign(k,{x:422,dir:-1,st:'cower',t:0,blind:0,flashT:0,cool:200});
   if(!Q.hasPlate&&!Q.plate) k.carry=true;
   for(const m of Q.mirrors) m.s=0;
@@ -81,7 +81,7 @@ function courtHold(Q){
     if(t===30){ q.st='leap'; q.jump={t:0,x0:q.x,x1:452,up:true}; }
     if(t===100) showToast(Q.round===2?'~THE MOON IS DOWN. DAWN IS COMING':'~THE SUN IS RISING',200);
     if(t>=200){ Q.phase='fight'; courtPlaces(Q);
-      if(Q.round===2) qHint(Q,'r2','THE FIRST LIGHT FALLS ON THE OTHER MIRROR',220);
+      if(Q.round===2) qHint(Q,'r2','THE DAWN LIGHT IS ON THE MIRROR. WATCH THE KING',220);
       if(Q.round===3) qHint(Q,'r3','THE KING HAS YOUR HULL PLATE. IT SHINES LIKE THE SUN',240); }
     return true; }
   if(Q.phase==='out'){ const t=++Q.pt; if(t===1){ SND.sfx('drop',0.6); showToast('~SHE THROWS YOU OUT OF HER COURT!',150); }
@@ -95,7 +95,7 @@ function qLeap(Q){ const q=Q.queen, J=q.jump; J.t++; const f=Math.min(1,J.t/50);
 
 function qHurtPlayer(Q,from,k){
   if(P.inv>0||Q.phase!=='fight') return;
-  Q.hp--; P.inv=80; P.push=14; P.pushV=(P.x+5<from?-1:1)*(k||2.6); P.vy=-4; P.grnd=false; SND.sfx('pinch'); burst(P.x+5,P.y+8,'#ffffff',6);
+  Q.hp--; P.inv=80; P.push=9; P.pushV=(P.x+5<from?-1:1)*(k||1.8); P.vy=-3.5; Q.queen.back=110;   // a short knock, then she backs off to gloat P.grnd=false; SND.sfx('pinch'); burst(P.x+5,P.y+8,'#ffffff',6);
   if(Q.hp<=0){ Q.phase='out'; Q.pt=0; }
 }
 // where a mirror sends its light, and what it hits
@@ -103,7 +103,7 @@ function qHurtPlayer(Q,from,k){
 const qMoonCloud=Q=>Q.round===1?Math.max(0,Math.min(1,Math.min((Q.t%480)-300,470-(Q.t%480))/30)):0;   // 1 = the moon is clear
 const qLightOn=Q=>Q.round!==1||qMoonCloud(Q)>0.6;
 function qBeam(Q){
-  const src=Q.round===1?Q.mirrors[0]:Q.round===2?Q.mirrors[1]:null;
+  const src=Q.round<3?Q.mirrors[0]:null;
   if(!src||src.s===0||!qLightOn(Q)) return null;
   const dir=src.s===1?1:-1, y=src.y, q=Q.queen, k=Q.king;
   let end=dir>0?436:138, hit=null;
@@ -156,6 +156,8 @@ function updateCourt(Q){
   const showOff=['meddle','strut','shine','gloat'].includes(k.st);   // the King is showing off: she steps back to let him
   if(q.st==='walk'&&showOff){ let want=k.x+100; if(want>372) want=k.x-100; want=Math.max(186,Math.min(372,want));
     if(Math.abs(want-q.x)>2) q.x+=Math.sign(want-q.x)*1.2; q.dir=dx<0?-1:1; }
+  else if(q.st==='walk'&&q.back>0){ q.back--; q.dir=dx<0?-1:1; const away=dx<0?1:-1;          // pleased with herself: she scuttles off and gives him room
+    q.x=Math.max(186,Math.min(372,q.x+away*1.1)); }
   else if(q.st==='walk'){ q.dir=dx<0?-1:1; if(Math.abs(dx)>58) q.x+=q.dir*R.speed; q.x=Math.max(186,Math.min(372,q.x));
     if(q.cool<=0&&Math.abs(dx)<R.far){ q.st=(Math.random()<0.6&&Math.abs(dx)<80)?'snip':'slam'; q.t=0; } }
   else if(q.st==='snip'){ if(q.t===30) SND.sfx('pinch',0.7);
@@ -173,7 +175,7 @@ function updateCourt(Q){
   // her back is solid when she's down; touching her otherwise hurts
   const h=qHeight(q), top=q.y-h;
   if(q.st==='dazzled'){ LEVEL.qplat.x=q.x-36; LEVEL.qplat.y=top; } else { LEVEL.qplat.x=-999; }
-  if(q.st==='dazzled'&&P.grnd&&P.on==='p'&&Math.abs(feet-top)<0.6&&Math.abs(px5-(q.x-q.dir*13))<11){            // stamped on the crack
+  if(q.st==='dazzled'&&P.grnd&&P.on==='p'&&Math.abs(feet-top)<0.6&&Math.abs(px5-q.x)<40){            // stamped on the crack
     q.st='hurt'; q.t=0; P.vy=-7; P.grnd=false; score+=2000; burst(q.x,top,'#ffd040',14); burst(q.x,top,'#ffffff',10);
     qSay(k,['MY QUEEN!','NO NO NO!','MY POOR QUEEN!'][Q.round-1],80); }
   else if(q.st!=='dazzled'&&q.st!=='hurt'&&ov(P.x,P.y,P.w,P.h,q.x-38,top,76,h-4)) qHurtPlayer(Q,q.x);
@@ -184,7 +186,7 @@ function updateCourt(Q){
   if(k.st==='dazed'){ if(k.t>=360){ k.st='cower'; k.t=0; } }
   else if(k.st==='blind'){ k.x+=(430-k.x)*0.03; if(k.t>=90){ k.st='cower'; k.t=0; } }
   else if(k.st==='flee'){ k.dir=1; k.x=Math.min(430,k.x+1.4); if(k.x>=430){ k.st='cower'; k.t=0; } }
-  else if(k.st==='meddle'){ const m=Q.mirrors[1]; k.dir=Math.sign(m.x+12-k.x)||-1; k.x+=k.dir*0.9;
+  else if(k.st==='meddle'){ const m=Q.mirrors[0]; k.dir=Math.sign(m.x+12-k.x)||-1; k.x+=k.dir*0.9;
     if(Math.abs(k.x-(m.x+12))<2){ if(++k.flashT>24){ m.s=0; k.flashT=0; k.st='cower'; k.cool=160; qSay(k,'HER MAJESTY FORBIDS IT!',80); SND.sfx('lever',0.8); } } }
   else if(k.st==='strut'){ k.dir=kdx<0?-1:1; if(Math.abs(kdx)>64&&k.x>160) k.x+=k.dir*1.1; else if(k.t>50){ k.st='shine'; k.t=0; qSay(k,'BEHOLD! MY SHINY!',60); } if(k.t>300){ k.st='cower'; k.t=0; } }
   else if(k.st==='gloat'){ if(k.t===1) qSay(k,'HA! HA! HA!',60); if(k.t>=100){ k.st='cower'; k.t=0; k.cool=160+Math.random()*120; } }
@@ -192,7 +194,7 @@ function updateCourt(Q){
     if(k.t>=60){ k.st='gloat'; k.t=0; } }
   else { // cower: hang back near the throne, and wander in front of the mirror's light now and then
     const home=Q.round===1&&(Math.floor(Q.t/400)%2)?300:420; k.dir=Math.sign(home-k.x)||k.dir; if(Math.abs(home-k.x)>2) k.x+=k.dir*0.6;
-    if(Q.round===2&&Q.mirrors[1].s!==0&&k.cool<=0) { k.st='meddle'; k.t=0; k.flashT=0; }
+    if(Q.round===2&&Q.mirrors[0].s!==0&&k.cool<=0) { k.st='meddle'; k.t=0; k.flashT=0; }
     if(Q.round===3&&k.carry&&k.cool<=0){ k.st='strut'; k.t=0; qSay(k,'STAND BACK, MY QUEEN! WATCH THIS!',80); }
     if(Q.round===1&&k.cool<=0&&!k.say){ qSay(k,['GET HIM, MY QUEEN!','PINCH HIM! PINCH HIM!','THAT\'S MY QUEEN!'][Math.floor(Q.t/300)%3],80); k.cool=360; } }
   k.x=Math.max(150,Math.min(432,k.x));
@@ -207,14 +209,14 @@ function updateCourt(Q){
 function qCoach(Q){
   const q=Q.queen, k=Q.king, px5=P.x+5; let say='', at=null;
   if(q.st==='hurt'){ say='YES! THAT HURT HER!'; }
-  else if(q.st==='dazzled'){ const top=q.y-qHeight(q); say='SHE CAN\'T SEE! JUMP ON HER BACK AND LAND ON THE CRACK'; at={x:q.x-q.dir*13,y:top-4}; }
+  else if(q.st==='dazzled'){ const top=q.y-qHeight(q); say='SHE CAN\'T SEE! JUMP ON THE GLOWING CRACK'; at={x:q.x-q.dir*13,y:top-14}; }
   else if(q.immune>0){ say='SHE CAN SEE AGAIN. DODGE HER FOR A MOMENT'; }
   else if(Q.round===3){
     if(Q.hasPlate){ say=Q.beamCool>0?'THE PLATE IS COOLING. KEEP AWAY FROM HER':'FACE HER AND PRESS DOWN TO FLASH THE SUN'; }
     else if(Q.plate){ say='GRAB YOUR HULL PLATE!'; at={x:Q.plate.x,y:Q.plate.y-6}; }
     else if(['strut','shine','gloat'].includes(k.st)){ say='JUMP ON THE KING! GET YOUR HULL PLATE BACK'; at={x:k.x,y:QGY-26}; }
     else say='DODGE HER. THE KING WILL COME OUT TO SHOW OFF'; }
-  else { const m=Q.mirrors[Q.round-1], want=q.x>m.x?1:2, near=Math.abs(px5-m.x)<12;
+  else { const m=Q.mirrors[0], want=q.x>m.x?1:2, near=Math.abs(px5-m.x)<12;
     if(Q.round===2&&k.st==='meddle'){ say='STOP THE KING! JUMP ON HIM'; at={x:k.x,y:QGY-26}; }
     else if(m.s!==want){ if(near){ say='PRESS DOWN TO TURN THE MIRROR TOWARDS HER'; } else { say='RUN TO THE MIRROR'; } at={x:m.x,y:m.y-10}; }
     else if(Q.beam&&Q.beam.hit==='king'){ say='THE KING IS IN THE WAY OF THE LIGHT!'; }
@@ -339,7 +341,7 @@ function drawCourtWorld(Q){
   ctx.fillStyle=tod<0.5?`rgba(10,16,50,${(0.32-tod*0.3).toFixed(2)})`:`rgba(255,160,80,${((tod-0.5)*0.12).toFixed(3)})`; ctx.fillRect(cx,0,VW,VH);
   for(let i=0;i<QCHAINS.length;i++){ const [[a,b],[c,d]]=QCHAINS[i]; drawChain(a,b,c,d,i>=2?18:6,!Q.chains[i],Q.snapT[i]); }
   // the light: the moon or the dawn coming down onto a mirror
-  const src=Q.round===1?Q.mirrors[0]:Q.round===2?Q.mirrors[1]:null;
+  const src=Q.round<3?Q.mirrors[0]:null;
   if(src&&Q.phase!=='won'&&(Q.round!==1||qMoonCloud(Q)>0)){ const sx=Q.round===1?src.x-50:src.x-80, a=(0.16+0.04*Math.sin(frame*0.05))*(Q.round===1?qMoonCloud(Q):1), col=Q.round===1?'200,220,255':'255,190,140';
     for(let y=11;y<src.y;y++){ const f=(y-11)/(src.y-11), x=sx+(src.x-sx)*f, w=3+f*3; ctx.fillStyle=`rgba(${col},${a.toFixed(3)})`; ctx.fillRect(Math.round(x-w),y,Math.round(w*2),1); } }
   // the mirrors: polished shields on posts
@@ -420,7 +422,14 @@ function drawQueen(Q){
   // the crack on her back, gold light leaking out
   const ck=st==='dazzled'?((frame>>2)&1?'#fff2a0':'#ffd040'):'#6a3010';
   ctx.fillStyle=ck; ctx.fillRect(-14,-48+by,3,2); ctx.fillRect(-12,-46+by,2,3); ctx.fillRect(-15,-44+by,3,2); ctx.fillRect(-11,-42+by,3,1); ctx.fillRect(-13,-40+by,2,2);
-  if(st==='dazzled'){ ctx.globalAlpha=0.25+0.2*Math.sin(frame*0.2); ctx.fillStyle='#ffd040'; ctx.fillRect(-22,-54+by,20,16); ctx.globalAlpha=1; }
+  if(st==='dazzled'){                                                               // dazzled: the crack splits open along her back and the light pours out of it
+    const pu=0.5+0.5*Math.sin(frame*0.18), top=-50+by;
+    ctx.globalAlpha=0.18+0.18*pu; ctx.fillStyle='#ffd040'; ctx.fillRect(-26,top-4,26,12); ctx.globalAlpha=1;
+    for(let i=0;i<6;i++){ const x=-24+i*4, h=6+Math.round(((i*5+(frame>>2))%7)+pu*6);   // rays standing up off it
+      ctx.globalAlpha=0.35+0.3*pu; ctx.fillStyle=i%2?'#fff2a0':'#ffd040'; ctx.fillRect(x,top+1-h,1,h); }
+    ctx.globalAlpha=1;
+    for(const [x,y] of [[-24,2],[-21,1],[-18,2],[-15,1],[-12,2],[-9,1],[-6,2],[-3,1]]){ ctx.fillStyle='#fff8d0'; ctx.fillRect(x,top+y,3,1); ctx.fillStyle='#ffb020'; ctx.fillRect(x,top+y+1,3,1); }
+    for(let j=0;j<3;j++){ const ph=(frame*0.7+j*30)%60; ctx.fillStyle='#fff6d0'; ctx.fillRect(-20+j*7+Math.round(Math.sin((frame+j*40)*0.08)*2),Math.round(top-ph*0.4),1,1); } }
   // her face: mouthparts, eyestalks, eyes, and her crown sat between them
   ctx.fillStyle=pal[1]; ctx.fillRect(30,-24+by,8,6); ctx.fillStyle=pal[3]; ctx.fillRect(32,-22+by,2,3); ctx.fillRect(35,-22+by,2,3);
   qSeg(22,-44+by,20,-60+by,3,pal[2]); qSeg(32,-42+by,34,-58+by,3,pal[2]);
