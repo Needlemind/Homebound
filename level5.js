@@ -207,6 +207,7 @@ function drawShoreBackground(bg,camX,camY){
   const pr=shoreProg(), sx=250, sy=Math.round(124-pr*30), R=10;
   for(let r=34;r>R;r-=3){ ctx.fillStyle=`rgba(255,${170+(34-r)*2},120,${(0.05+(34-r)/34*0.12).toFixed(2)})`; ctx.beginPath(); ctx.arc(sx,sy,r,0,Math.PI*2); ctx.fill(); }
   for(let dy=-R;dy<=R;dy++){ const dx=Math.sqrt(R*R-dy*dy)|0; ctx.fillStyle=dy<-5?'#fff8e0':dy<3?'#ffe8a8':'#ffc878'; ctx.fillRect(sx-dx,sy+dy,dx*2,1); }
+  drawShoreMountain(pr);                       // the mountain, rising ahead as the race nears its end
   bg.layers.forEach((L,i)=>{
     const w=L.img.width, off=Math.floor(camX*L.f)%w;
     for(let x=-off;x<VW;x+=w) ctx.drawImage(L.img,x,0);

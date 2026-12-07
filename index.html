@@ -64,6 +64,7 @@
 <script src="levelf.js"></script>
 <script src="sentinels.js"></script>
 <script src="bloom7.js"></script>
+<script src="bridges.js"></script>
 <script src="audio.js"></script>
 <script>
 // ═══════════════════════════════════════════
@@ -187,7 +188,7 @@ function reset(){
   unlocked=false; nagAt=-999; partUnlockAt=-999;
   Object.assign(P,{x:SPAWN.x,y:SPAWN.y,vx:0,vy:0,grnd:false,dir:1,anim:0,at:0,inv:0,drop:0,on:'',
                    apexY:SPAWN.y,chute:false,chuteT:0,fold:0,wet:false,push:0,pushV:0,unseen:0});
-  camX=0; camY=CAM_MAXY;
+  camX=Math.max(0,Math.min(WW-VW,SPAWN.x-VW/2)); camY=Math.max(0,Math.min(CAM_MAXY,SPAWN.y-VH*0.55));   // start framed on him
 }
 reset();
 function beginLevel(n){ paused=false; stageBan=null; SND.setSong(['jungle','city','palace','deep','shore','mountain','belly'][n]||'city'); loadLevel(n); scoreAtStart=score; reset(); mode='play'; showToast(CUR.hint,240); }
@@ -195,7 +196,7 @@ function startAt(n){ partsFound=LEVELS.slice(0,n).map(L=>L.part); score=0; saveB
 function startGame(){ if(bestLevel()>0) openSelect(); else startAt(0); }
 // end screen: continue to the next level, or back to the title after the last one
 function advance(){
-  if(lv<LEVELS.length-1){ beginLevel(lv+1); saveBest(lv); }
+  if(lv<LEVELS.length-1){ saveBest(lv); if(BRIDGES[lv]) startBridge(BRIDGES[lv],lv+1); else beginLevel(lv+1); }
   else { mode='title'; titleT=0; SND.setSong('jungle'); }
 }
 
@@ -212,6 +213,7 @@ document.addEventListener('keydown',e=>{
   SND.start();
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyW','KeyA','KeyS','KeyD'].includes(e.code)) e.preventDefault();
   if(mode==='intro'){ if(!e.repeat&&['Space','Enter','Escape','ArrowUp','KeyW'].includes(e.code)) INT.skip=true; return; }
+  if(mode==='bridge'){ if(!e.repeat&&['Space','Enter','Escape','ArrowUp','KeyW'].includes(e.code)&&BR) BR.skip=true; return; }
   if(mode==='pass'){ passKey(e); return; }
   if(mode==='select'){ selKey(e); return; }
   if(mode==='play'&&paused){ pauseKey(e); return; }
@@ -234,6 +236,7 @@ for(const ev of ['pointerdown','touchend','click']) document.addEventListener(ev
 // a tap anywhere starts from the title (sound or no sound); tap the screen to replay
 document.addEventListener('pointerup',e=>{
   if(mode==='intro'){ if(INT) INT.skip=true; return; }
+  if(mode==='bridge'){ if(BR) BR.skip=true; return; }
   if(mode==='pass'){ if(e.target===c) passTap(canvasXY(e)); return; }
   if(mode==='select'){ if(e.target===c) selTap(canvasXY(e)); return; }
   if(mode==='play'&&e.target===c){ const q=canvasXY(e); if(paused) pauseTap(q); else if(!gameover&&inBox(q,PAUSE_BTN,6)) openPause(); return; }
@@ -382,6 +385,7 @@ function drawHUD(){
 // ── Update (fixed 60fps) ──────────────────
 function update(){
   if(mode==='intro'){ updateIntro(); frame++; return; }
+  if(mode==='bridge'){ updateBridge(); frame++; return; }
   if(mode==='title'||mode==='pass'||mode==='select'){ titleT++; frame++; if(passMsgT>0) passMsgT--; return; }
   if(paused){ titleT++; return; }
   frame++; blink=(blink+1)%60;
@@ -500,6 +504,7 @@ function update(){
 // ── Draw ──────────────────────────────────
 function draw(){
   if(mode==='intro'){ drawIntro(); return; }
+  if(mode==='bridge'){ drawBridge(); return; }
   if(mode==='title'){ drawTitle(titleT); return; }
   if(mode==='pass'){ drawPass(titleT); return; }
   if(mode==='select'){ drawSelect(titleT); return; }
