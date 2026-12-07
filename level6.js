@@ -75,8 +75,7 @@ function buildMountainTerrain(L){
     else { const rock=n<0.24-MT_A(y)*0.08||(y>snowLine-28&&bay(x,y)<(y-snowLine+28)/28); col=rock?ramp(MT_ROCK,0.3+n*0.5+sh,x,y):ramp(y<600?MT_ICE.concat(MT_SNOW.slice(3)):MT_SNOW,0.45+n*0.4+sh,x,y); }
     p.set(x,y,col);
   }
-  // foothill trees at the base
-  for(const bx of [90,250,520,640]) mtTree(p,bx,2360,2300-((bx*7)%30));
+  // (the palms at the foot are their own layers now, nearer than the rock: see mtDepth)
   // the beach
   for(let y=2360;y<H;y++) for(let x=0;x<W;x++){ const d=y-2360; p.set(x,y,d===0?'#f6dca0':ramp(['#7a5634','#9a7044','#b88c56','#d4a868','#e8c47e'],0.9-d/40+(hash2(x,y)-0.5)*0.2,x,y)); }
   // ledges: a lip of rock under each one, capped with grass, rock, snow or ice
@@ -96,8 +95,8 @@ function drawLedge(p,q,dyn){
     } }
   if(q.ice) for(let x=q.x+3;x<q.x+q.w-3;x+=5) for(let k=0;k<3+((x*3)%4);k++) set(x,q.y+depth-2+k,k>1?'#9ac4e8':'#d0ecff');   // icicles
 }
-function mtTree(p,bx,baseY,crownY){
-  const r=rng(bx*13), set=(x,y,c)=>p.set(Math.round(x),Math.round(y),c);
+function mtTree(p,bx,baseY,crownY,seed){
+  const r=rng(seed||bx*13), set=(x,y,c)=>p.set(Math.round(x),Math.round(y),c);
   for(let y=crownY;y<baseY;y++) for(let dx=-3;dx<=3;dx++) set(bx+dx+Math.sin((y-crownY)*0.05)*3,y,ramp(['#3a2418','#5a3820','#7a4e2a','#9a6a3a'],0.2+(dx+3)/7*0.7,bx+dx,y));
   for(let f=0;f<10;f++){ let x=bx, y=crownY, a=-1.5+f*0.33+(r()-0.5)*0.2, vx=Math.sin(a), vy=-Math.cos(a), len=22+r()*12;
     for(let i=0;i<len;i++){ vy+=0.045; const m=Math.hypot(vx,vy); x+=vx/m; y+=vy/m; set(x,y,MT_GRASS[2]);
@@ -161,6 +160,7 @@ function drawMountainBackground(bg,camX,camY){
   const off=Math.floor(camX*0.05)%640; for(let x=-off;x<VW;x+=640) ctx.drawImage(bg.range,x,hy-50+Math.round(alt*12));
   const g=ctx.createLinearGradient(0,hy,0,VH); g.addColorStop(0,alt>0.5?'#6a94cc':'#9ad0e8'); g.addColorStop(1,alt>0.5?'#1a3468':'#2a78b0');
   ctx.fillStyle=g; ctx.fillRect(0,hy+10,VW,VH-hy-10);
+  drawMountainFar();
   if(M6) drawGiant(bg,M6);
   // cloud layers: above him at first, then level with him, then a deck far below
   const cy=camY+100;
@@ -181,6 +181,53 @@ function mtGiantPose(S){               // beside him, just off the ridge's shoul
 function drawGiant(bg,S){
   const {tx,ty}=mtGiantPose(S); if(ty+4>VH) return;
   ctx.save(); ctx.translate(tx,ty); ctx.drawImage(bg.giant,440,0); drawGiantFace(S,tx,ty); ctx.restore();
+}
+// ── Depth at the foot: like the jungle, the palms stand at their own distances ──
+// far: low green foothills with little palms, behind the mountain, sliding slowly
+// near: tall palms in front of the rock face (but behind him), sliding faster than the rock
+// fore: dark ferns along the bottom of the screen, in front of everything, fastest of all
+let MT_DEPTH=null;
+function mtDepth(){
+  if(MT_DEPTH) return MT_DEPTH;
+  const palm=(seed,h,shade)=>{ const p=new Pix(96,h+40); mtTree(p,48,h+40,40,seed); const cv=p.done();
+    if(shade){ const g=cv.getContext('2d'); g.globalCompositeOperation='source-atop'; g.fillStyle=shade; g.fillRect(0,0,cv.width,cv.height); }
+    return cv; };
+  // the far foothills: a rolling green strip, tiled, with small palms on its crest
+  const W=640, fh=new Pix(W,70), N=noise2(91,W);
+  const top=x=>Math.round(22+N(x/40,1)*18+Math.sin(x/W*Math.PI*4)*6);
+  for(let x=0;x<W;x++){ const t=top(x); for(let y=t;y<70;y++) fh.set(x,y,ramp(['#2a5a3a','#3a6e44','#4a8250','#5a9058'],0.75-(y-t)/50+(hash2(x,y)-0.5)*0.25,x,y)); }
+  const farPalms=[40,150,230,380,470,590].map((x,i)=>({x, y:top(x)+4, img:palm(300+i,46+(i*13)%20,'rgba(90,150,170,0.45)')}));
+  const near=[[30,118],[300,104],[505,124],[700,110]].map(([x,h],i)=>({x, h, img:palm(200+i,h,'rgba(8,28,24,0.28)')}));
+  // the ferns: clumps of arching dark fronds with leaflets, tiled, with sand showing between
+  const FW=900, fe=new Pix(FW,46), R=rng(95);
+  for(let c=10;c<FW;c+=26+Math.floor(R()*30)){ const n=4+Math.floor(R()*3), hgt=20+R()*16;
+    for(let f=0;f<n;f++){ const a=-1.15+f*(2.3/(n-1))+(R()-0.5)*0.2; let x=c, y=46, vx=Math.sin(a), vy=-Math.cos(a)*1.4; const len=hgt*(1-Math.abs(a)*0.3);
+      for(let i=0;i<len;i++){ vy+=0.035; const m=Math.hypot(vx,vy), ux=vx/m, uy=vy/m; x+=ux; y+=uy;
+        fe.wset(x,y,'#0a2012');
+        const leaf=Math.min(4,1+i*0.25)*(1-i/len*0.6);
+        if(i>2&&i%2===0) for(let k=1;k<=leaf;k++){ fe.wset(x-uy*k,y+ux*k+k*0.6,'#123018'); fe.wset(x+uy*k,y-ux*k+k*0.6,k===1?'#1e4a26':'#163a1e'); } } } }
+  for(let y=42;y<46;y++) for(let x=0;x<FW;x++) if(hash2(x,y)<0.3+(y-42)*0.2) fe.wset(x,y,'#0a2012');
+  return MT_DEPTH={fh:fh.done(), farPalms, near, fern:fe.done()};
+}
+const mtRefX=()=>Math.max(0,Math.min(WW-VW,SPAWN.x-VW/2));          // where the camera starts: every layer lines up there
+const mtPX=(wx,f)=>Math.round(wx-camX+(camX-mtRefX())*(1-f));
+const mtPY=(wy,f)=>Math.round(wy-camY+(camY-CAM_MAXY)*(1-f));
+function drawMountainFar(){                            // in the background, behind the rock
+  const D=mtDepth(), f=0.55, y=mtPY(2318,f); if(y>VH) return;
+  const ox=((Math.round(camX*f*0.6))%640+640)%640;
+  for(let x=-ox;x<VW;x+=640){ ctx.drawImage(D.fh,x,y);
+    for(const q of D.farPalms){ const sx=x+q.x-48; if(sx>-96&&sx<VW) ctx.drawImage(q.img,sx,y+q.y-q.img.height+2); } }
+  ctx.fillStyle='#5a9058'; ctx.fillRect(0,y+70,VW,Math.max(0,VH-y-70));
+}
+function drawMountainNear(){                           // in front of the rock, behind him
+  const D=mtDepth(), f=1.3;
+  for(const q of D.near){ const sx=mtPX(q.x,f)-48, sy=mtPY(2362,f)-q.img.height;
+    if(sx>VW||sx<-96||sy>VH) continue; ctx.drawImage(q.img,sx,sy); }
+}
+function drawMountainFore(){                           // in front of everything
+  const D=mtDepth(), f=1.7, y=mtPY(2398,f)-46; if(y>VH) return;
+  const ox=((Math.round(camX*f))%900+900)%900;
+  for(let x=-ox;x<VW;x+=900) ctx.drawImage(D.fern,x,y);
 }
 // warm light at the foot, hard cold light at the top
 function drawMountainTint(){

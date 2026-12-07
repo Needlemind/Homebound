@@ -526,6 +526,7 @@ function draw(){
   const vh=Math.min(VH,WH-cy);                       // the camera can sink below the level in the ending
   if(vh<VH){ ctx.fillStyle='#010308'; ctx.fillRect(0,vh,VW,VH-vh); }
   if(T7) drawTower(T7); else ctx.drawImage(CUR.terrain,cx,cy,VW,vh,0,0,VW,vh);
+  if(M6) drawMountainNear();
 
   ctx.save();
   ctx.translate(-cx,-cy);
@@ -548,6 +549,7 @@ function draw(){
   if(D) drawIntroHand(D);
   ctx.restore();
   if(T7) drawTowerFG(T7);
+  if(M6) drawMountainFore();
   if(Q8) drawCourtFG(Q8);
   if(D){ drawLighting4(cx,cy,D); drawDeepOverlay(D,cx,cy); }
   else if(CUR.dark) drawLighting(cx,cy);
