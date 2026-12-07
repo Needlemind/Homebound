@@ -269,7 +269,7 @@ function shoreHold(S){
     S.lost++;
     const gx=Math.max(0,Math.min(WW-VW,LEVEL.cradle.x-200)); camX+=(gx-camX)*0.06;
     if(S.lost===30) SND.sfx('crash');
-    if(S.lost>=230){ shoreRetry=true; reset(); shoreRetry=false; showToast('THE BLOOM GOT THERE FIRST',150); }
+    if(S.lost>=230){ shoreRetry=true; reset(); shoreRetry=false; showToast('IT GOT THERE FIRST',150); }
     return true;
   }
   return false;
@@ -385,12 +385,12 @@ function drawDayBeams(){}
 function drawShoreOverlay(S){
   const box=(t,y,col)=>{ const w=textW(t)+8; ctx.fillStyle='rgba(4,8,18,0.82)'; ctx.fillRect((VW-w)>>1,y-3,w,11); pxc(t,y,col); };
   if(S.intro>0){ const t=INTRO_LEN-S.intro;
-    if(t>60&&t<COUNT_AT){ box('THE BLOOM WANTS THE LANDING GEAR TOO',112,'#ff8ac0'); if(t>85) box('RACE IT THERE',124,'#ffffff'); }
+    if(t>60&&t<COUNT_AT){ box('SOMETHING WANTS THE LANDING GEAR TOO',112,'#ff8ac0'); if(t>85) box('RACE IT THERE',124,'#ffffff'); }
     if(t>=COUNT_AT){ const n=3-Math.floor((t-COUNT_AT)/33), s=4, w=(textW(String(n))+1)*s;
       if(n>0) pxs(String(n),(VW-w)>>1,72,s,['#ffffff','#ffe0a0','#f8b050','#d87028','#9a3c18']); }
     if(t>30&&t<COUNT_AT&&(frame>>4)&1) px(TOUCH?'JUMP TO SKIP':'SPACE TO SKIP',VW-60,186,'#8a7aa8');
   }
-  if(S.lost>40) box('THE BLOOM TOOK THE LANDING GEAR...',40,'#ff8ac0');
+  if(S.lost>40) box('IT TOOK THE LANDING GEAR...',40,'#ff8ac0');
   if(S.lost>150){ ctx.fillStyle=`rgba(0,1,4,${Math.min(1,(S.lost-150)/60).toFixed(2)})`; ctx.fillRect(0,0,VW,VH); }
   // where is it? an arrow at the edge when it's out of sight behind you
   if(!S.lost&&S.intro===0){ const sx=S.bx-camX;

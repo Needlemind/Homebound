@@ -164,7 +164,7 @@ function updateCourt(Q){
   else if(q.st==='dazzled'){ if(q.t>=R.dazzle){ q.st='walk'; q.immune=150; q.cool=40; qSay(k,'SHE SEES YOU NOW!',60); } }
   else if(q.st==='hurt'){ if(q.t===1){ Q.shake=30; SND.sfx('crash',0.8); SND.sfx('rumble',0.7); }
     if(q.t===24){ for(const i of Q.round===1?[0]:Q.round===2?[1]:[2,3]) Q.chains[i]=0; Q.shake=16; SND.sfx('lever',0.6); SND.sfx('crash',0.5);
-      showToast(Q.round<3?'HER THRASHING TEARS AWAY ONE OF THE BLOOM VINES!':'THE LAST OF THE BLOOM TEARS AWAY! THE GIANT IS FREE!',200); }
+      showToast(Q.round<3?'HER THRASHING TEARS AWAY ONE OF THE PINK VINES!':'THE LAST VINE TEARS AWAY! THE GIANT IS FREE!',200); }
     if(q.t>=70){ if(Q.round<3){ Q.round++; Q.phase='between'; Q.pt=0; q.st='walk'; } else { Q.phase='grab'; Q.pt=0; } } }
   for(const w of q.waves){ w.x+=w.d*2.6; if(Math.abs(px5-w.x)<7&&feet>QGY-8) qHurtPlayer(Q,w.x,2.2); }
   q.waves=q.waves.filter(w=>w.x>130&&w.x<440);
@@ -227,7 +227,7 @@ function qWon(Q,t){
   const q=Q.queen, k=Q.king; SND.queenMood(3,Math.min(1,t/120));
   if(t===1){ q.st='down'; Q.shake=40; SND.sfx('crash',0.9); SND.sfx('rumble',0.8); showToast('THE QUEEN IS BEATEN!',200); qSay(k,'MY QUEEN! I... I SURRENDER!',120); k.st='bow'; }
   for(let i=0;i<4;i++) if(t===90+i*40){ Q.chains[i]=0; Q.shake=16; SND.sfx('crash',0.7); SND.sfx('lever',0.6); }
-  if(t===260){ showToast('THE BLOOM LETS GO! THE GIANT IS FREE',260); SND.sfx('heart',0.6); }
+  if(t===260){ showToast('THE VINES LET GO! THE GIANT IS FREE',260); SND.sfx('heart',0.6); }
   if(t===300&&!partsFound.includes(3)) partsFound.push(3);
   if(t===420){ gameover=true; win=true; overAt=frame; score+=5000; SND.sfx('win'); }
   camX+=(Math.max(0,Math.min(160,P.x-150))-camX)*0.05;
