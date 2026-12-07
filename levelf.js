@@ -186,20 +186,10 @@ function drawReturnCard(F){
   if(F>=1400){ ctx.globalAlpha=qSpan(F,1400,1440); thickText('THE END',100-3*2,2,'#ffffff'); ctx.globalAlpha=1; }
 }
 // ── Going home: the cockpit again, the way the story began. COURSE HOME on the screen, all the lamps green,
-// the planet sinking away under the window; and his hand reaches out and rests on the photo of his dog.
+// the planet sinking away under the window, and the photo of his dog on the dash.
 function drawHomeCockpit(F){
   const k=(F-1320)/260;
   drawCockpit(40,k);
-  // his glove: from the bottom right, up to the photo, resting there, then away
-  const reach=qEase(qSpan(k,0.3,0.48))*(1-qEase(qSpan(k,0.82,0.97)));
-  if(reach>0){ const gx=Math.round(330+(236-330)*reach), gy=Math.round(220+(108-220)*reach);
-    ctx.fillStyle='#2a3244'; ctx.fillRect(gx+4,gy+8,60,12);                                   // his arm
-    ctx.fillStyle='#b8c2d4'; ctx.fillRect(gx+5,gy+9,58,9); ctx.fillStyle='#eef2f8'; ctx.fillRect(gx+5,gy+9,58,3);
-    ctx.fillStyle='#b0481a'; ctx.fillRect(gx+10,gy+8,4,12); ctx.fillStyle='#f0842a'; ctx.fillRect(gx+11,gy+9,2,9);   // the cuff
-    ctx.fillStyle='#2a3244'; ctx.fillRect(gx-7,gy+1,13,14);                                    // the glove, fingers spread on the photo
-    for(let f=0;f<4;f++){ ctx.fillRect(gx-12,gy+1+f*3+(f>1?1:0),6,3); }
-    ctx.fillStyle='#eef2f8'; ctx.fillRect(gx-6,gy+2,11,12); for(let f=0;f<4;f++) ctx.fillRect(gx-11,gy+2+f*3+(f>1?1:0),6,2);
-    ctx.fillStyle='#b8c2d4'; ctx.fillRect(gx-6,gy+11,11,3); ctx.fillRect(gx-1,gy+15,6,2); }
   if(F<1340){ ctx.fillStyle=`rgba(0,0,0,${(1-(F-1320)/20).toFixed(2)})`; ctx.fillRect(0,0,VW,VH); }
   if(F>1560){ ctx.fillStyle=`rgba(0,0,0,${Math.min(1,(F-1560)/20).toFixed(2)})`; ctx.fillRect(0,0,VW,VH); }
 }
