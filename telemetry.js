@@ -5,7 +5,7 @@
 // kept on this device, and the game's own numbers. Nothing is shown on screen. If LOG_URL is empty it does nothing.
 //
 // To switch it on: paste the web app's address (ending /exec) between the quotes below.
-const LOG_URL = '';
+const LOG_URL = 'https://script.google.com/macros/s/AKfycbzM8EqMDY4twAzPfN6Jx0sB2rZN5gL4uz0BRitADcHV2oclzVi2Ytjgv_ZMXQwlZXtJVw/exec';
 const HB_VERSION = '1.0.3';
 
 const TELE = (() => {
