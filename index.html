@@ -13,38 +13,50 @@
   canvas{grid-area:c;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
   .pad{display:none;gap:8px}
   #padL{grid-area:l} #padR{grid-area:r}
-  .btn{background:#081020;border:1px solid #224;color:#88c;font-size:17px;font-family:inherit;
-       padding:10px 18px;border-radius:6px;touch-action:none;user-select:none;-webkit-user-select:none;
-       -webkit-tap-highlight-color:transparent}
-  .btn:active{background:#14244a;color:#cce}
+  /* the touch controls: pixel-art panels like the game's own, hard stepped corners, a bevel lit from above */
+  .btn{--face:#0c1838;--hi:#3a6ab0;--lo:#040814;--ink:#8affff;
+       font-family:'Press Start 2P',monospace;font-size:10px;letter-spacing:1px;color:var(--ink);background:var(--face);
+       border:3px solid #02040a;border-radius:0;padding:12px 18px;display:flex;align-items:center;justify-content:center;gap:8px;
+       clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0 calc(100% - 4px),0 4px);
+       box-shadow:inset 0 4px 0 var(--hi),inset 4px 0 0 color-mix(in srgb,var(--hi) 60%,var(--face)),inset 0 -4px 0 var(--lo),inset -4px 0 0 var(--lo);
+       touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+  .btn .ic{width:21px;height:auto;image-rendering:pixelated;filter:drop-shadow(2px 2px 0 #02040a)}
+  #bD .ic,#bJ .ic{width:21px}
+  #bJ{--face:#4a200a;--hi:#f0842a;--lo:#1a0802;--ink:#ffd8a8;flex-direction:column;gap:6px}
+  #bJ span{text-shadow:2px 2px 0 #1a0802}
+  #bM{--face:#0a1024;--hi:#2a3a66;--ink:#8a94c8;padding:6px 12px}
+  #bM .ic{width:14px}
+  .btn:active,.btn.down{--face:color-mix(in srgb,var(--face) 70%,var(--hi));
+       box-shadow:inset 0 4px 0 var(--lo),inset 4px 0 0 var(--lo),inset 0 -2px 0 var(--hi),inset -2px 0 0 color-mix(in srgb,var(--hi) 60%,var(--face))}
+  .btn:active .ic,.btn.down .ic,.btn:active span,.btn.down span{transform:translateY(2px)}
   /* phone upright: game on top, controls underneath */
   @media (pointer:coarse) and (orientation:portrait){
-    #wrap{grid-template-areas:"c c" "l r";grid-template-columns:auto auto}
+    #wrap{grid-template-areas:"c c" "l r";grid-template-columns:auto auto;padding:0 12px}
     .pad{display:flex} #padL{justify-self:start} #padR{justify-self:end}
   }
   /* phone on its side: joypad either side of the game */
   @media (pointer:coarse) and (orientation:landscape){
-    #wrap{grid-template-areas:"l c r";grid-template-columns:1fr auto 1fr;gap:6px;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
-    .pad{display:grid;gap:8px}
+    #wrap{grid-template-areas:"l c r";grid-template-columns:1fr auto 1fr;gap:8px;padding:0 max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left))}
+    .pad{display:grid;gap:7px}
     #padL{grid-template-columns:1fr 1fr;grid-template-areas:"a b" "d d";justify-self:center}
     #bL{grid-area:a} #bR{grid-area:b} #bD{grid-area:d}
     #padR{grid-template-areas:"j" "m";justify-self:center}
-    #bJ{grid-area:j;padding:22px 14px} #bM{grid-area:m;padding:6px}
-    .btn{padding:14px 16px}
+    #bJ{grid-area:j;padding:20px 10px} #bM{grid-area:m;padding:5px}
+    .btn{padding:13px 12px} .btn .ic{width:17px} #bM .ic{width:12px} #bJ span{font-size:9px}
   }
 </style>
 </head>
 <body>
 <div id="wrap">
   <div class="pad" id="padL">
-    <button class="btn" id="bL">◀</button>
-    <button class="btn" id="bR">▶</button>
-    <button class="btn" id="bD">▼</button>
+    <button class="btn" id="bL" aria-label="Left"><svg class="ic" viewBox="0 0 4 7" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><rect x="3" y="0" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="1" y="3" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/></svg></button>
+    <button class="btn" id="bR" aria-label="Right"><svg class="ic" viewBox="0 0 4 7" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><rect x="0" y="0" width="1" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="1" y="3" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="1" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/></svg></button>
+    <button class="btn" id="bD" aria-label="Down"><svg class="ic" viewBox="0 0 7 4" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><rect x="0" y="0" width="1" height="1"/><rect x="1" y="0" width="1" height="1"/><rect x="2" y="0" width="1" height="1"/><rect x="3" y="0" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="5" y="0" width="1" height="1"/><rect x="6" y="0" width="1" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="4" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/></svg></button>
   </div>
   <canvas id="c"></canvas>
   <div class="pad" id="padR">
-    <button class="btn" id="bJ">▲ JUMP</button>
-    <button class="btn" id="bM">♪</button>
+    <button class="btn" id="bJ" aria-label="Jump"><svg class="ic" viewBox="0 0 7 4" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><rect x="3" y="0" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="4" y="1" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="1" y="3" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/></svg><span>JUMP</span></button>
+    <button class="btn" id="bM" aria-label="Music"><svg class="ic" viewBox="0 0 6 7" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><rect x="3" y="0" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="5" y="0" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="1" y="5" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/></svg></button>
   </div>
 </div>
 <script src="hero.js"></script>
@@ -77,7 +89,8 @@ c.width = VW*SCALE; c.height = VH*SCALE;
 function fitScreen(){
   const coarse=matchMedia('(pointer:coarse)').matches, land=innerWidth>innerHeight;
   let aw=innerWidth, ah=innerHeight;
-  if(coarse&&land) aw-=2*Math.max(100,Math.min(150,innerWidth*0.15));   // room for the side pads
+  if(coarse&&land){ const pw=Math.max(document.getElementById('padL').offsetWidth,document.getElementById('padR').offsetWidth);   // room for the side pads, measured
+    aw-=2*Math.max(90,pw)+2*8+2*10+4; }
   else if(coarse) ah-=80;                                              // room for the pad underneath
   const sc=Math.max(1,Math.min(aw/VW, ah/VH));
   c.style.width=Math.floor(VW*sc)+'px'; c.style.height=Math.floor(VH*sc)+'px';
@@ -247,6 +260,8 @@ document.addEventListener('pointerup',e=>{
 });
 c.addEventListener('click',()=>{ if(mode==='play'&&canReplay()) advance(); });
 function hold(el,code){
+  el.addEventListener('pointerdown',()=>el.classList.add('down'));
+  for(const ev of ['pointerup','pointerleave','pointercancel','touchend','touchcancel']) el.addEventListener(ev,()=>el.classList.remove('down'));
   el.addEventListener('pointerdown',()=>{ if(mode==='pass'){ passKey({code,repeat:false,touch:true}); return; } if(mode==='select'){ selKey({code,repeat:false,touch:true}); return; } if(mode==='play'&&paused){ pauseKey({code,repeat:false,touch:true}); return; } if(mode==='title') return; if(code==='Space'&&canReplay()){ advance(); return; } if(code==='ArrowDown'&&canReplay()){ reset(); return; } K[code]=true; });
   // a touch can end in several ways on phones (lifted, slid off, cancelled by a second finger or a gesture): all of them release
   for(const ev of ['pointerup','pointerleave','pointercancel','lostpointercapture','touchend','touchcancel']) el.addEventListener(ev,()=>K[code]=false);
