@@ -7,7 +7,7 @@
 
 let INT=null;
 const I_END=660, I_C=190;          // I_C: frames in the cockpit before the story outside begins
-function startIntro(){ INT={t:0, out:0, skip:false, smoke:[]}; mode='intro'; SND.setSong('foot'); }
+function startIntro(){ INT={t:0, out:0, skip:false, smoke:[]}; mode='intro'; SND.setSong('intro'); SND.introMood(0); }
 
 // where each part goes: its level, the part's id, where it lands, when it breaks away
 const I_PARTS=[
@@ -22,21 +22,25 @@ const I_PARTS=[
 const iShip=t=>{ const s=Math.max(0,Math.min(1,(t-240)/180)); return {x:340-220*s, y:-10+170*Math.pow(s,1.25)}; };
 const iEase=k=>{ k=Math.max(0,Math.min(1,k)); return k*k*(3-2*k); };
 
+// the opening runs slower than real time, so there's time to take it all in: the cockpit, the turn, the world
+const iRate=T=>T<I_C?0.55:T<I_C+240?0.65:0.6;
 function updateIntro(){
-  const I=INT, T=++I.t, t=T-I_C;
+  const I=INT, prev=I.t; I.t+=iRate(I.t);
+  const T=I.t, t=T-I_C, at=k=>prev<k&&T>=k, atl=k=>prev-I_C<k&&t>=k;
   if(I.skip&&!I.out) I.out=1;
   if(I.out){ if(++I.out>22){ INT=null; beginLevel(0); } return; }
-  if(T===64||T===96||T===128) SND.sfx('alarm',0.9);
-  if(T===150) SND.sfx('lever',0.7);
-  if(t===150) SND.sfx('chute',0.5);
-  if(t===236) SND.sfx('crash',0.4);
-  if(t===250) SND.sfx('rumble',0.5);
-  for(const p of I_PARTS){ if(t===p.at) SND.sfx('pinch',1.5);
-    if(t===p.at+50){ if(p.k==='sea') SND.sfx('splash',0.35); else SND.sfx('stomp',0.25); } }
-  if(t===292) SND.sfx('heart',0.6);
-  if(t===420){ SND.sfx('crash',0.9); SND.sfx('rumble',1); }
-  if(t>=420&&t<640&&t%3===0) I.smoke.push({x:120+Math.random()*6-3, y:158, v:0.3+Math.random()*0.25, d:Math.random()*0.3, a:0});
-  for(const s of I.smoke){ s.a++; s.y-=s.v; s.x+=0.15+s.d+Math.sin((s.a+s.x)*0.05)*0.1; }
+  SND.introMood(T<60?0:T<I_C?1:t<236?2:3);
+  if(at(64)||at(96)||at(128)) SND.sfx('alarm',0.9);
+  if(at(150)) SND.sfx('lever',0.7);
+  if(atl(150)) SND.sfx('chute',0.5);
+  if(atl(236)) SND.sfx('crash',0.4);
+  if(atl(250)) SND.sfx('rumble',0.5);
+  for(const p of I_PARTS){ if(atl(p.at)) SND.sfx('pinch',1.5);
+    if(atl(p.at+50)){ if(p.k==='sea') SND.sfx('splash',0.35); else SND.sfx('stomp',0.25); } }
+  if(atl(292)) SND.sfx('heart',0.6);
+  if(atl(420)){ SND.sfx('crash',0.9); SND.sfx('rumble',1); }
+  if(t>=420&&t<640&&Math.random()<0.2) I.smoke.push({x:120+Math.random()*6-3, y:158, v:0.3+Math.random()*0.25, d:Math.random()*0.3, a:0});
+  const r=iRate(T); for(const s of I.smoke){ s.a+=r; s.y-=s.v*r; s.x+=(0.15+s.d+Math.sin((s.a+s.x)*0.05)*0.1)*r; }
   I.smoke=I.smoke.filter(s=>s.a<200);
   if(t>=I_END){ INT=null; beginLevel(0); }
 }
@@ -68,7 +72,7 @@ function drawIntro(){
 // the whole ship: hull and all seven parts
 function iKestrel(x,y,sc,ang){
   ctx.save(); ctx.translate(Math.round(x),Math.round(y)); if(ang) ctx.rotate(ang); ctx.scale(sc,sc); ctx.translate(-SHIP_W/2,-36);
-  ctx.drawImage(SHIP_HULL,0,0); for(const P2 of SHIP_PARTS) ctx.drawImage(P2.found,0,0); ctx.restore();
+  ctx.drawImage(SHIP_BODY,0,0); for(const P2 of SHIP_PARTS) ctx.drawImage(P2.found,0,0); ctx.restore();
 }
 let I_STARS=null;
 function drawIntroSpace(t){
@@ -202,16 +206,16 @@ function buildDogPhoto(){                                             // a snaps
   for(let y=15;y<19;y++){ p.set(10,y,'#ff7a8a'); p.set(11,y,'#ff7a8a'); } p.set(10,15,'#d04a5a');
   return p.done();
 }
-function drawCockpit(T){
+function drawCockpit(T,home){
   if(!I_COCK){ I_COCK=buildCockpit(); I_PHOTO=buildDogPhoto(); }
-  const alarm=T>=60, pitch=iEase((T-140)/50);
+  const alarm=home==null&&T>=60, pitch=home==null?iEase((T-140)/50):-home*0.4;
   const sh=alarm&&T<76?Math.round((Math.random()-0.5)*2):0;
   ctx.save(); ctx.translate(sh,0);
   // out of the window: the stars, and the planet rising into view as he turns towards it
   ctx.fillStyle='#02030a'; ctx.fillRect(0,0,VW,120);
   if(!I_STARS){ I_STARS=[]; for(let k=0;k<150;k++) I_STARS.push({x:hash2(k,1)*320, y:hash2(k,2)*200, z:0.2+hash2(k,3)*0.8}); }
   for(const s of I_STARS){ const x=((s.x-T*0.06*s.z)%320+320)%320, y=((s.y-pitch*60*s.z)%120+120)%120; ctx.fillStyle=s.z>0.8?'#ffffff':s.z>0.5?'#8899cc':'#4a5478'; ctx.fillRect(x|0,y|0,1,1); }
-  const py=Math.round(150-iEase((T-104)/60)*80);
+  const py=home!=null?Math.round(30+iEase(home)*200):Math.round(150-iEase((T-104)/60)*80);
   ctx.save(); ctx.beginPath(); ctx.arc(230,py+140,150,0,Math.PI*2); ctx.clip(); const g=ctx.createLinearGradient(0,py-10,0,py+60); g.addColorStop(0,'#3a9a8a'); g.addColorStop(1,'#0a1e24'); ctx.fillStyle=g; ctx.fillRect(0,0,VW,120);
   for(let k=0;k<10;k++){ ctx.fillStyle=k%3?'rgba(200,240,230,0.10)':'rgba(10,40,30,0.35)'; ctx.fillRect(100+((k*53)%140),py-6+k*6,50+(k*37)%60,2); } ctx.restore();
   ctx.drawImage(I_COCK,0,0);

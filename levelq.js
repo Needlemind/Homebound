@@ -55,7 +55,8 @@ function courtPlaces(Q){
 
 // held moments: the reveal, between rounds, thrown out, the end
 function courtHold(Q){
-  if(Q.stage==='foot'){ if(Q.fade>0){ Q.fade++; if(Q.fade===2) SND.sfx('splash',0.4); if(Q.fade>=46) enterCourt(); return true; } return false; }
+  if(Q.stage==='foot'){ SND.footMood(Math.max(0,Math.min(1,P.x/280)));
+    if(Q.fade>0){ Q.fade++; if(Q.fade===2) SND.sfx('splash',0.4); if(Q.fade>=46) enterCourt(); return true; } return false; }
   if(Q.fade>0) Q.fade=Math.max(0,Q.fade-0.025);
   if(Q.shake>0) Q.shake--; if(Q.flash>0) Q.flash--;
   Q.tod+=(QTOD[Q.won?3:Q.round]-Q.tod)*0.012;

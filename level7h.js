@@ -203,6 +203,7 @@ function updateHeart(H){
     // the break: loose wires fizzing, sparks jumping, while it's still cut
     if(!S.fixed&&R===S.R&&Math.random()<0.05){ const cp=hCell(S.R,S.R.crystal.c,S.R.crystal.r); burst(cp.x+8+(Math.random()<0.5?-7:9),cp.y+15,Math.random()<0.5?'#fff0a0':'#ffffff',4); if(Math.random()<0.4) SND.sfx('flick',1.6+Math.random()*0.6); }
   }
+  SND.heartMood(fixedN);
   // the heartbeat: weak and stumbling while it's broken, steadier with every line mended, strong once it's whole
   if(++H.bt>=H.next){ H.bt=0; SND.sfx('heart',fixedN===4?1:0.85+fixedN*0.03);
     H.next=fixedN===4?44:Math.round(50+(4-fixedN)*12+Math.random()*(4-fixedN)*25); H.pulse=1; }
@@ -232,7 +233,7 @@ function enterHeart(){
   LEVEL=L7H; WW=LEVEL.w; WH=LEVEL.h; CAM_MAXY=WH-VH; SPAWN=LEVEL.spawn;
   T7=null; H7=makeHeart(LEVEL);
   Object.assign(P,{x:SPAWN.x,y:SPAWN.y,vx:0,vy:0,grnd:false,apexY:SPAWN.y,push:0,inv:0,chute:false});
-  camX=320; camY=0; H7.cx=320; H7.cy=0; SND.sfx('splash',0.6);
+  camX=320; camY=0; H7.cx=320; H7.cy=0; SND.sfx('splash',0.6); SND.setSong('heart'); SND.heartMood(0);
 }
 
 // ── Drawing ──

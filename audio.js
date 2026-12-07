@@ -515,16 +515,17 @@ const SND = (() => {
   }
 
 
-  // ── Song 7, the belly: hardly music at all. A low drone, the odd glassy note, and the giant's own heartbeat
-  // (played by the game itself on every beat, so it can never drift from the valves and pistons)
+  // ── Song 7, the belly: a cathedral of a machine. A slow organ chorale far below, the odd glassy note, iron clanking
+  // somewhere in the dark, and the giant's own heartbeat (played by the game on every beat, so it never drifts from the valves)
   const BELLY = {
     bpm: 80,
     sec: { A: { ch: ['Dm','Bb','Gm','A'] }, B: { ch: ['Dm','C','Bb','A'] } },
     order: ['A','B'],
     row(t, S, bar, row) {
       const c = CH[S.ch[bar]];
-      if (row === 0) c.pad.forEach((m, i) => play(B.pad, r60(m - 12), t, 0.06, i ? 0.4 : -0.4, 16 * ROW, musicBus));
+      if (row === 0) c.pad.forEach((m, i) => { play(B.organ, r60(m - 12), t, 0.05, i ? 0.4 : -0.4, 15 * ROW, musicBus); play(B.pad, r60(m - 24), t, 0.04, 0, 16 * ROW, musicBus); });
       if (row === 0 || row === 10) play(B.sub, r36(c.bass + 12), t, 0.18, 0, 5 * ROW, musicBus);
+      if (row === 12 && bar % 2 === 1) play(B.lever, 0.45 + bar * 0.05, t, 0.05, bar === 1 ? 0.7 : -0.7, 0, musicBus);   // iron, far off in the works
       if (row % 4 === 2 && ((bar * 7 + row) % 5) < 2) play(B.glass, r60(c.arp[(bar * 3 + row) % 5] + 12), t, 0.035, Math.sin(bar + row) * 0.6, 3 * ROW, musicBus);
     },
   };
@@ -583,16 +584,6 @@ const SND = (() => {
   };
   function chaseMood(danger, queen) { CHS.danger = danger; CHS.queen = queen; }
 
-  // ── The foot: no tune at all. The giant's heart, slow and far above, and a cold low hum ──
-  const FOOT_SONG = {
-    bpm: 60,
-    sec: { A: { ch: ['Dm'] } }, order: ['A'],
-    row(t, S, bar, row) {
-      if (row === 0 && bar % 2 === 0) play(B.pad, r60(38), t, 0.07, 0, 32 * ROW, musicBus);
-      if (row === 0) play(B.heart, 0.8, t, 0.3, 0, 0, musicBus);
-      if (row === 2) play(B.heart, 0.95, t, 0.16, 0, 0, musicBus);
-    },
-  };
   // ── The court: the Queen's theme. A slow, heavy march in D minor, her claws snapping like castanets.
   // Round one is the night: low and creeping. Round two, the dawn: the drums arrive and it quickens.
   // Round three, the sunrise: and the jungle's own tune from the very first level comes back over it, the hero's tune.
@@ -652,7 +643,105 @@ const SND = (() => {
   };
   function finaleMood(st) { FMS.st = st; }
 
-  const SONGS = { jungle: JUNGLE, city: CITY, palace: PALACE, deep: DEEP, shore: SHORE_SONG, mountain: MOUNTAIN_SONG, belly: BELLY, chase: CHASE_SONG, foot: FOOT_SONG, queen: QUEEN_SONG, finale: FINALE_SONG };
+  // ── The opening: the cockpit plays the home tune, softly, on the electric piano: the same tune the finale plays in full.
+  // The alarm cuts it dead. Then a cold drone with a wrong note in it, a rising dread as he turns for the planet, and,
+  // over the panorama of the new world, the first sad chords of the jungle.
+  const IMS = { st: 0 };
+  const INTRO_SONG = {
+    bpm: 72,
+    sec: { A: { ch: ['D','Bm','G','A'] } }, order: ['A'],
+    row(t, S, bar, row) {
+      const st = IMS.st;
+      if (st === 0) {                                               // course home: the tune he's been humming for three years
+        const c = CHF[S.ch[bar]];
+        if (row === 0) { c.pad.forEach((m, i) => play(B.epiano, r60(m), t, 0.07, i ? 0.4 : -0.4, 14 * ROW, musicBus)); play(B.sub, r36(c.bass), t, 0.16, 0, 7 * ROW, musicBus); }
+        if (row === 8) c.pad.forEach((m, i) => play(B.epiano, r60(m), t, 0.04, i ? 0.4 : -0.4, 6 * ROW, musicBus));
+        let at = 0; for (const [m, len] of MEL_H[bar]) { if (at === row) play(B.epiano, r60(m), t, 0.11, 0.2, len * ROW * 0.9, musicBus); at += len; }
+      } else if (st === 1) {                                        // the alarm: the tune is gone. a drone, and a flat second grinding on it
+        if (row === 0) { play(B.pad, r60(38), t, 0.08, 0, 16 * ROW, musicBus); play(B.pad, r60(39), t, 0.035, 0.5, 16 * ROW, musicBus); }
+        if (row % 8 === 4) play(B.pulse, r60(75), t, 0.035, (row & 8) ? 0.5 : -0.5, 2 * ROW, musicBus);
+        if (row === 0 || row === 6) play(B.sub, r36(38), t, 0.2, 0, 3 * ROW, musicBus);
+      } else if (st === 2) {                                        // the turn and the dive: a slow climb of dread, the drum of his own heart
+        const lift = [0, 1, 3, 5][bar];
+        if (row === 0) [50, 53, 57].forEach((m, i) => play(B.pad, r60(m + lift), t, 0.07, i - 1, 16 * ROW, musicBus));
+        if (row % 4 === 0) play(B.heart, 1, t, 0.3, 0, 0, musicBus);
+        if (row % 2 === 0) play(B.sub, r36(38 + lift), t, row % 4 === 0 ? 0.22 : 0.12, 0, ROW, musicBus);
+        if (row % 4 === 2) play(B.glass, r60(74 + lift + (row & 4 ? 3 : 0)), t, 0.03, Math.sin(row) * 0.6, 2 * ROW, musicBus);
+      } else {                                                      // a new world: the jungle's chords, very quiet. The story begins.
+        const c = CH[['Dm','Bb','Dm','A'][bar]];
+        if (row === 0) c.pad.forEach((m, i) => play(B.pad, r60(m), t, 0.07, i ? 0.5 : -0.5, 16 * ROW, musicBus));
+        if (row % 2 === 0) play(B.harp, r60(c.arp[ARP[row]]), t, 0.08, -0.4, 0, musicBus);
+      }
+    },
+  };
+  function introMood(st) { IMS.st = st; }
+
+  // ── The heart: a music box, broken. At first only a few glassy notes, stumbling; every line he mends brings back a voice:
+  // the pads, then the harp, then the bass, and when the fourth line is mended the melody comes back whole.
+  const HMS = { n: 0 };
+  const CHH = { Em: { pad: [64, 67, 71], arp: [64, 67, 71, 76, 79], bass: 40 }, C: { pad: [60, 64, 67], arp: [60, 64, 67, 72, 76], bass: 36 },
+    Am: { pad: [57, 60, 64], arp: [57, 60, 64, 69, 72], bass: 33 }, B: { pad: [59, 63, 66], arp: [59, 63, 66, 71, 75], bass: 35 } };
+  const MEL_HR = [[[76,4],[79,4],[83,6],[81,2]], [[79,6],[76,2],[72,8]], [[72,4],[76,4],[81,6],[79,2]], [[78,8],[75,4],[71,4]]];
+  const HEART_SONG = {
+    bpm: 92,
+    sec: { A: { ch: ['Em','C','Am','B'] } }, order: ['A'],
+    row(t, S, bar, row) {
+      const n = HMS.n, c = CHH[S.ch[bar]];
+      // the music box: always there, but with notes missing until it's mended
+      const box = [0, 2, 1, 3, 2, 4, 3, 1, 0, 2, 1, 3, 2, 4, 3, 2][row];
+      const missing = ((bar * 16 + row) * 7) % 10 < (4 - n) * 2;
+      if (row % 2 === 0 && !missing) play(B.glass, r60(c.arp[box] + 12), t, 0.05, 0.3 * Math.sin(row), 2 * ROW, musicBus);
+      if (n >= 1 && row === 0) c.pad.forEach((m, i) => play(B.pad, r60(m - 12), t, 0.06, i ? 0.45 : -0.45, 16 * ROW, musicBus));
+      if (n >= 2) play(B.harp, r60(c.arp[ARP[row]]), t, row % 4 === 0 ? 0.08 : 0.05, -0.5, 0, musicBus);
+      if (n >= 3 && (row === 0 || row === 8)) play(B.bass, r36(c.bass), t, 0.3, 0.2, 6 * ROW, musicBus);
+      if (n >= 4) { let at = 0; for (const [m, len] of MEL_HR[bar]) { if (at === row) play(B.lead, r60(m - 12), t, 0.15, 0.35, len * ROW * 0.9, musicBus); at += len; } }
+    },
+  };
+  function heartMood(n) { HMS.n = n; }
+
+  // ── The foot: the Queen's march, heard through the giant's flesh. Muffled and far at first, an octave down;
+  // nearer and clearer as he walks towards her door. The giant's own heart, slow, far above.
+  const FTS = { near: 0 };
+  const FOOT_SONG = {
+    bpm: 112,
+    sec: { A: { ch: ['Dm','A','Bb','A'] } }, order: ['A'],
+    row(t, S, bar, row) {
+      const c = CH[S.ch[bar]], v = 0.35 + FTS.near * 0.65;
+      if (row === 0 && bar % 2 === 0) play(B.heart, 0.7, t, 0.28, 0, 0, musicBus);
+      if (row === 4 && bar % 2 === 0) play(B.heart, 0.82, t, 0.14, 0, 0, musicBus);
+      if (row % 4 === 0) play(B.sub, r36(c.bass), t, 0.2 * v, 0, 3 * ROW, musicBus);                     // her march, through the wall
+      if (row === 0 || row === 8) play(B.grumble, r36(c.bass) * 0.5, t, 0.12 * v, 0, 0, musicBus);
+      if (FTS.near > 0.3 && (row === 6 || row === 7 || row === 14)) play(B.snap, 0.7, t, 0.04 * v, 0, 0, musicBus);
+      if (FTS.near > 0.55) { let at = 0; for (const [m, len] of QUEENM[bar]) { if (at === row) play(B.pulse, r60(m - 24), t, 0.05 * v, 0, len * ROW * 0.8, musicBus); at += len; } }
+      if (row === 0 && bar === 0) play(B.pad, r60(38), t, 0.05, 0, 60 * ROW, musicBus);
+    },
+  };
+  function footMood(near) { FTS.near = near; }
+
+  // ── The Queen's grab: panic. Her claws snapping in double time, a grinding pulse, everything squeezing tighter.
+  // Then, as the giant's hand comes down, it all falls away to one great chord, swelling: help is here.
+  const GMS = { st: 0 };
+  const GRAB_SONG = {
+    bpm: 132,
+    sec: { A: { ch: ['Dm','Dm','Bb','A'] } }, order: ['A'],
+    row(t, S, bar, row) {
+      const c = CH[S.ch[bar]];
+      if (GMS.st === 0) {
+        play(B.sub, r36(c.bass + (row % 4 === 2 ? 12 : 0)), t, row % 4 === 0 ? 0.3 : 0.16, 0, ROW * 0.9, musicBus);
+        if (row % 2 === 1) play(B.snap, 1 + (row & 2) * 0.05, t, 0.07, (row & 4) ? 0.6 : -0.6, 0, musicBus);
+        if (row === 0) { c.pad.forEach((m, i) => play(B.pulse, r60(m), t, 0.05, i - 1, 14 * ROW, musicBus)); play(B.pad, r60(c.pad[0] + 1), t, 0.04, 0, 16 * ROW, musicBus); }
+        if (row === 0 || row === 8) play(B.kick, 1, t, 0.4, 0, 0, musicBus);
+        if (row === 12 && bar === 3) play(B.grumble, 0.6, t, 0.2, 0, 0, musicBus);
+      } else {                                                      // the hand: silence, then one D major chord that keeps on growing
+        if (row === 0 && bar % 2 === 0) [50, 57, 62, 66, 69].forEach((m, i) => play(B.pad, r60(m), t, 0.08, (i - 2) * 0.3, 32 * ROW, musicBus));
+        if (row % 4 === 0) play(B.harp, r60([74, 78, 81, 86][(row >> 2)]), t, 0.06, 0.4, 0, musicBus);
+      }
+    },
+  };
+  function grabMood(st) { GMS.st = st; }
+
+  const SONGS = { jungle: JUNGLE, city: CITY, palace: PALACE, deep: DEEP, shore: SHORE_SONG, mountain: MOUNTAIN_SONG, belly: BELLY, chase: CHASE_SONG, foot: FOOT_SONG, queen: QUEEN_SONG, finale: FINALE_SONG,
+    intro: INTRO_SONG, heart: HEART_SONG, grab: GRAB_SONG };
   let song = JUNGLE, want = 'jungle', sec = 0, bar = 0, row = 0, next = 0;
   function scheduleRow(t) { song.row(t, song.sec[song.order[sec]], bar, row); }
   function advance() {
@@ -770,5 +859,5 @@ const SND = (() => {
     return musicOn;
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && ac && ac.state !== 'running') ac.resume().catch(() => {}); });
-  return { start, sfx, toggleMusic, setSong, mountainAir, chaseMood, queenMood, finaleMood, get running() { return !!ac && ac.state === 'running'; } };
+  return { start, sfx, toggleMusic, setSong, mountainAir, chaseMood, queenMood, finaleMood, introMood, heartMood, footMood, grabMood, get running() { return !!ac && ac.state === 'running'; } };
 })();

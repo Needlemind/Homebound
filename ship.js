@@ -80,7 +80,30 @@ function buildShipArt(){
   }
   return hull.done();
 }
-const SHIP_HULL = buildShipArt();
+const SHIP_HULL = buildShipArt();          // the blueprint version: only for the parts screen
+// The real thing: the fuselage in polished chrome, the way the rest of the ship is drawn. Used whenever the Kestrel is
+// seen in the world (the opening, the rebuild on the summit, the flight home).
+function buildShipBody(){
+  const p=new Pix(SHIP_W,SHIP_H);
+  for(let y=0;y<SHIP_H;y++) for(let x=0;x<SHIP_W;x++){
+    if(!hullMask(x,y)) continue;
+    const edge=!hullMask(x-1,y)||!hullMask(x+1,y)||!hullMask(x,y-1)||!hullMask(x,y+1);
+    if(edge){ p.set(x,y,y<36?'#4a5468':'#1a2030'); continue; }
+    const h=Math.max(4,hullH(x)), dy=(y-36)/(y<36?h:h*0.8);              // -1 at the top of the hull, +1 at the keel
+    let v;
+    if(dy<-0.75) v=0.6+(dy+1)*0.9;                                        // the top edge rolling into the light
+    else if(dy<-0.35) v=0.97;                                             // the bright band of sky on the chrome
+    else if(dy<0.02) v=0.82-(dy+0.35)*0.9;
+    else if(dy<0.14) v=0.18;                                              // the dark horizon line chrome always has
+    else v=0.5-(dy-0.14)*0.45;                                            // the belly, in shadow
+    if(x%14===0&&dy>-0.8&&dy<0.9) v-=0.18;                                // panel seams
+    if(y>=44&&inTri(x,y,[54,44],[72,46],[48,57])) v=0.35+(57-y)/13*0.4;   // the lower fin
+    p.set(x,y,ramp(METAL,Math.max(0,Math.min(0.999,v)),x,y));
+    if(y===38&&x>58&&x<136) p.set(x,y,ramp(ORANGE,0.7,x,y));             // a pin-stripe down her side
+  }
+  return p.done();
+}
+const SHIP_BODY = buildShipBody();
 
 // ── Scrap: cogs, springs, bolts and circuit chips from the crash ──
 const SCRAP_S=11;
