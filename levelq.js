@@ -42,6 +42,7 @@ function enterCourt(){
   T7=null; H7=null; orbs=[]; Q8=makeCourt(LEVEL);
   Object.assign(P,{x:SPAWN.x,y:SPAWN.y,vx:0,vy:0,grnd:true,dir:1,apexY:SPAWN.y,push:0,inv:0,chute:false,fold:0});
   camX=0; camY=0; SND.setSong('queen'); SND.queenMood(1,0);
+  stageCheckpoint('court');
 }
 // a round lost, or a new one: everyone back to their places
 function courtPlaces(Q){

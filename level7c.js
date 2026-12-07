@@ -168,6 +168,7 @@ function enterChase(){
   H7=null; T7=makeTower(LEVEL); orbs=[];
   Object.assign(P,{x:SPAWN.x,y:SPAWN.y,vx:0,vy:0,grnd:false,apexY:SPAWN.y,push:0,inv:0,chute:false});
   camX=SPAWN.x-VW/2; camY=SPAWN.y-VH*0.55; SND.sfx('splash',0.6); SND.setSong('chase'); SND.chaseMood(0,0);
+  stageCheckpoint('chase');
 }
 
 // ── Drawing ──

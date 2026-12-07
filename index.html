@@ -189,7 +189,7 @@ function reset(){
   camX=0; camY=CAM_MAXY;
 }
 reset();
-function beginLevel(n){ paused=false; SND.setSong(['jungle','city','palace','deep','shore','mountain','belly'][n]||'city'); loadLevel(n); scoreAtStart=score; reset(); mode='play'; showToast(CUR.hint,240); }
+function beginLevel(n){ paused=false; stageBan=null; SND.setSong(['jungle','city','palace','deep','shore','mountain','belly'][n]||'city'); loadLevel(n); scoreAtStart=score; reset(); mode='play'; showToast(CUR.hint,240); }
 function startAt(n){ partsFound=LEVELS.slice(0,n).map(L=>L.part); score=0; saveBest(n); if(n===0){ startIntro(); return; } beginLevel(n); }   // a new game opens with the crash
 function startGame(){ if(bestLevel()>0) openSelect(); else startAt(0); }
 // end screen: continue to the next level, or back to the title after the last one
@@ -543,6 +543,10 @@ function draw(){
   if(LEVEL.water) drawWaterFront(cx,cy);
   const bf=S5?S5.banner+80:frame;
   if(bf>=0&&bf<200&&!gameover&&!paused) drawLevelBanner(bf);
+  if(stageBan&&frame-stageBan.f0<240&&!gameover&&!paused&&!(frame-stageBan.f0>200&&(frame&2))){            // a slim strip: out of the way of speech and the fight's coaching
+    const s1='CHECKPOINT', s2=`PASSWORD ${stageBan.pw}`, w=textW(s1)+textW(s2)+22, x=(VW-w)>>1;
+    ctx.fillStyle='rgba(2,4,12,0.85)'; ctx.fillRect(x,22,w,11); ctx.fillStyle='#ff6ae0'; ctx.fillRect(x,22,w,1); ctx.fillRect(x,32,w,1);
+    px(s1,x+6,25,'#8affff'); px(s2,x+16+textW(s1),25,'#ffc060'); }
 
   if(!(Q8&&(Q8.phase==='finale'||(Q8.phase==='grab'&&Q8.pt>=330)))) drawHUD();
   if(D&&!gameover) drawDeepHUD(D);
@@ -666,8 +670,13 @@ function drawLighting(cx,cy){
     ctx.fillStyle='#ffe0a0'; for(let i=1;i<=k;i++){ ctx.fillRect(gx-i,gy,1,1); ctx.fillRect(gx+i,gy,1,1); ctx.fillRect(gx,gy-i,1,1); ctx.fillRect(gx,gy+i,1,1); } }
   ctx.restore();
 }
-function drawLevelBanner(bf=frame){
-  const a=`LEVEL ${CUR.num}`, b=CUR.name, pw=CUR.password?`PASSWORD  ${CUR.password}`:'';
+function drawLevelBanner(bf=frame){ drawBanner(`LEVEL ${CUR.num}`,CUR.name,CUR.password?`PASSWORD  ${CUR.password}`:'',bf); }
+// Level 7 is long: the chase and the court are checkpoints, and their passwords bring you straight back to them
+const STAGES={ chase:{name:'DOWN THE LEG', pw:'CHASE', hint:''},
+               court:{name:'THE QUEEN\'S COURT', pw:'QUEEN', hint:''} };
+let stageBan=null;
+function stageCheckpoint(k){ stageBan={...STAGES[k],k,f0:frame}; if(STAGES[k].hint) showToast(STAGES[k].hint,240); }
+function drawBanner(a,b,pw,bf){
   const w=Math.max(textW(a),textW(b),textW(pw))+20, h=pw?36:26;
   if(bf>170&&(frame&2)) return;
   ctx.fillStyle='rgba(2,4,12,0.85)'; ctx.fillRect((VW-w)>>1,58,w,h);
@@ -709,8 +718,8 @@ function passTap(p){
 }
 function tryPass(){
   const word=passSlots.map(i=>ABC[i]).join('');
-  if(word==='QUEEN'){ SND.start(); SND.sfx('orb'); startAt(6); enterCourt(); return; }   // TESTING ONLY: straight to the Queen's court. Remove before release
-  if(word==='CHASE'){ SND.start(); SND.sfx('orb'); startAt(6); enterChase(); return; }   // TESTING ONLY: straight to the chase down the leg. Remove before release
+  if(word==='QUEEN'){ SND.start(); SND.sfx('orb'); startAt(6); enterCourt(); return; }   // checkpoint: straight to the Queen's court
+  if(word==='CHASE'){ SND.start(); SND.sfx('orb'); startAt(6); enterChase(); return; }   // checkpoint: straight to the chase down the leg
   const n=LEVELS.findIndex(L=>L.password===word);
   if(n<0){ passMsg='WRONG PASSWORD'; passMsgT=90; SND.sfx('drop'); return; }
   SND.start(); SND.sfx('orb'); startAt(n);
@@ -781,7 +790,8 @@ function quitToTitle(){ paused=false; mode='title'; titleT=0; SND.setSong('jungl
 function openPause(){ paused=true; pauseCur=0; for(const k in K) K[k]=false; }
 function choosePause(i){
   if(i===0) paused=false;
-  else if(i===1){ paused=false; reset(); showToast(CUR.hint,160); }
+  else if(i===1){ paused=false; const st=LEVEL===L7C?'chase':(LEVEL===L7Q||LEVEL===L7F)?'court':null;   // in Level 7, back to the last checkpoint
+    reset(); if(st==='chase') enterChase(); else if(st==='court') enterCourt(); else showToast(CUR.hint,160); }
   else quitToTitle();
 }
 function pauseKey(e){
