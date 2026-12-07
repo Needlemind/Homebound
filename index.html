@@ -143,11 +143,11 @@ const pxc = (t,y,col) => px(t, (VW-textW(t))>>1, y, col);
 
 const HERO = buildHeroSprites();
 const BG = buildBackground();
-const TERRAIN = buildTerrain(L1);
+const TERRAIN = buildTerrain(L1); paintCityEdge(TERRAIN);      // the city begins at the end of the jungle
 const LEVELS=[
   {L:L1, part:0, need:25, num:1, name:'THE JUNGLE', bg:BG, terrain:TERRAIN, hint:'ARROWS MOVE. UP OR SPACE JUMPS'},
   {L:L2, part:1, need:25, num:2, name:'THE DROWNED CITY', password:'BRINE', hint:'THE STREETS ARE FLOODED. STAY HIGH',
-   build(){ this.bg=buildCityBackground(); this.terrain=buildCityTerrain(L2); Object.assign(this,buildLightmap(L2)); }},
+   build(){ this.bg=buildCityBackground(); this.terrain=buildCityTerrain(L2); paintRoofHut(this.terrain); Object.assign(this,buildLightmap(L2)); }},
   {L:L3, part:6, need:25, num:3, name:'THE SUNKEN PALACE', password:'CROWN', hint:'HOARDERS WANT YOUR SCRAP. JUMP ON THEIR SHELLS',
    build(){ if(!LEVELS[1].bg) LEVELS[1].build(); this.bg=LEVELS[1].bg; this.terrain=buildPalaceTerrain(L3); Object.assign(this,buildLightmap(L3)); }},
   {L:L4, part:5, need:20, num:4, name:'THE DEEP', password:'ABYSS', hint:'SWIM WITH JUMP. HOLD IT TO KEEP KICKING',
@@ -176,7 +176,7 @@ function loadSave(){ return bestLevel()>0?{best:bestLevel()}:null; }
 let mode='title', titleT=0, overAt=0;
 const TOUCH=window.matchMedia&&matchMedia('(pointer: coarse)').matches;
 if(TOUCH) LEVELS[0].hint='USE THE PADS TO MOVE AND JUMP';
-const endDelay=()=>LEVEL.abyss?GRAB_END:LEVEL.dawn?250:(J1&&J1.late)?JELLY_LATE_END:50;
+const endDelay=()=>LEVEL.abyss?GRAB_END:LEVEL.dawn?250:(J1&&J1.late)?JELLY_LATE_END:J1?150:50;   // Level 1: a beat for the storm
 const canReplay=()=>gameover&&frame-overAt>endDelay()+60;
 let partsFound=[], scoreAtStart=0;
 let nagAt=-999, unlocked=false;
@@ -400,7 +400,15 @@ function drawHUD(){
 }
 
 // ── Update (fixed 60fps) ──────────────────
+// the rain's sound: the city, the storm at the end of the jungle, and the bridges decide how loud and how muffled
+let rainKey='';
+function rainNow(){
+  if(mode==='bridge'&&BR) return brRain(BR);
+  if(mode==='play'&&!paused){ if(lv===1&&LEVEL===L2) return [0.45,false]; if(J1&&gameover&&win) return [Math.min(1,(frame-overAt)/60)*0.9,false]; }
+  return [0,false];
+}
 function update(){
+  { const [v,m]=rainNow(), key=v.toFixed(2)+m; if(key!==rainKey){ rainKey=key; SND.rain(v,m); } }
   if(mode==='intro'){ updateIntro(); frame++; return; }
   if(mode==='bridge'){ updateBridge(); frame++; return; }
   if(mode==='title'||mode==='pass'||mode==='select'){ titleT++; frame++; if(passMsgT>0) passMsgT--; return; }
@@ -573,6 +581,7 @@ function draw(){
   else if(M6) drawMountainTint();
   if(E){ ctx.save(); ctx.translate(-cx,-cy); if(grabbing()) drawGrab(gt); drawEnemyGlows(E); if(grabbing()) drawGrabGlow(gt); ctx.restore(); }
   if(LEVEL.water) drawWaterFront(cx,cy);
+  if(J1&&gameover&&win) drawJungleStorm(frame-overAt);
   const bf=S5?S5.banner+80:frame;
   if(bf>=0&&bf<200&&!gameover&&!paused) drawLevelBanner(bf);
   if(stageBan&&frame-stageBan.f0<240&&!gameover&&!paused&&!(frame-stageBan.f0>200&&(frame&2))){            // a slim strip: out of the way of speech and the fight's coaching

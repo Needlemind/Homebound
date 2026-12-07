@@ -853,6 +853,21 @@ const SND = (() => {
     const rate = r ? r : name === 'step' ? 0.85 + Math.random() * 0.3 : name === 'scrap' ? 0.9 + Math.random() * 0.2 : name === 'orb' ? 0.97 + Math.random() * 0.06 : 1;
     play(B[name], rate, ac.currentTime, VOL[name], 0, 0, sfxBus);
   }
+  // rain: a loop of soft noise through a lowpass. Muffled when he's indoors and the rain is on the other side of a wall.
+  let rainSrc = null, rainLP = null, rainG = null;
+  function rain(v, muffle) {
+    if (!ac) return;
+    if (!rainSrc) {
+      const n = SR * 2, b = ac.createBuffer(1, n, SR), d = b.getChannelData(0); let p = 0;
+      for (let i = 0; i < n; i++) { p = p * 0.55 + (Math.random() * 2 - 1) * 0.45; d[i] = p + (Math.random() < 0.0015 ? (Math.random() - 0.5) * 1.6 : 0); }   // a hiss, with drops in it
+      rainSrc = ac.createBufferSource(); rainSrc.buffer = b; rainSrc.loop = true;
+      rainLP = ac.createBiquadFilter(); rainLP.type = 'lowpass'; rainLP.frequency.value = 2400;
+      rainG = ac.createGain(); rainG.gain.value = 0;
+      rainSrc.connect(rainLP); rainLP.connect(rainG); rainG.connect(ambBus); rainSrc.start();
+    }
+    rainLP.frequency.setTargetAtTime(muffle ? 420 : 2600, ac.currentTime, 0.15);
+    rainG.gain.setTargetAtTime(v * 0.32, ac.currentTime, 0.35);
+  }
   let duckK = 0;
   function duck(k) { duckK = k; if (ac && musicOn) musicBus.gain.setTargetAtTime(0.6 * (1 - k), ac.currentTime, 0.4); }
   function toggleMusic() {
@@ -861,5 +876,5 @@ const SND = (() => {
     return musicOn;
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && ac && ac.state !== 'running') ac.resume().catch(() => {}); });
-  return { start, sfx, toggleMusic, duck, setSong, mountainAir, chaseMood, queenMood, finaleMood, introMood, heartMood, footMood, grabMood, get running() { return !!ac && ac.state === 'running'; } };
+  return { start, sfx, toggleMusic, duck, rain, setSong, mountainAir, chaseMood, queenMood, finaleMood, introMood, heartMood, footMood, grabMood, get running() { return !!ac && ac.state === 'running'; } };
 })();

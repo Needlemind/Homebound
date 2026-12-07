@@ -48,6 +48,42 @@ function drawJellyCaption(t){
   const a=Math.min(1,(t-40)/20,(JELLY_LATE_END-8-t)/16), s='THE JELLY SETTLES ON YOUR BACK. IT IS COMING TOO', w=textW(s)+8;
   ctx.globalAlpha=a; ctx.fillStyle='rgba(4,8,18,0.8)'; ctx.fillRect((VW-w)>>1,170,w,11); pxc(s,173,'#ffd8a8'); ctx.globalAlpha=1;
 }
+// ── The end of the jungle: the first building of the city, at the water's edge, with a doorway ──
+// painted onto the terrain so it sits in the world; the part waits just in front of its door.
+const CITY_EDGE={x0:2290, x1:2400, floor:400, door:{x:2354, w:18, h:28}};
+function paintCityEdge(cv){
+  const g=cv.getContext('2d'), E=CITY_EDGE, R=rng(4242);
+  const r=(x,y,w,h,c)=>{ g.fillStyle=c; g.fillRect(x,y,w,h); };
+  const top=x=>Math.round(236+Math.abs(Math.sin(x*0.09))*18+(x>2370?-14:0)+(x<2310?20:0));   // broken off unevenly
+  for(let x=E.x0;x<E.x1;x++){ const t=top(x);
+    for(let y=t;y<E.floor;y++){ const n=hash2(x>>1,y>>1);
+      let c=n<0.3?'#262c3a':n<0.8?'#2e3546':'#363e52'; if(y<t+2) c='#151a26'; if(x===E.x0) c='#151a26';
+      if(y>E.floor-40&&n<0.5) c='#24302e';                                                        // tide stain
+      if(y%22<2&&y>t+4) c='#1c2230';                                                              // floor lines
+      r(x,y,1,1,c); } }
+  // windows: dark, some with the glass gone
+  for(let wy=top(E.x0+40)+14;wy<E.floor-46;wy+=22) for(let wx=E.x0+8;wx<E.x1-10;wx+=16){ if(wy<top(wx)+6) continue;
+    r(wx,wy,9,12,'#0a0d16'); r(wx,wy,9,1,'#1a2030'); if(hash2(wx,wy)<0.35){ r(wx+2,wy+3,2,6,'#202838'); } }
+  // the doorway: a concrete frame, an awning, the glass door long gone
+  const D=E.door, dy=E.floor-D.h;
+  r(D.x-3,dy-3,D.w+6,D.h+3,'#4a5468'); r(D.x-2,dy-2,D.w+4,D.h+2,'#3a4458'); r(D.x,dy,D.w,D.h,'#04060c');
+  r(D.x-6,dy-8,D.w+12,4,'#5a6478'); r(D.x-6,dy-5,D.w+12,1,'#1a2030');
+  for(let k=0;k<D.w;k+=3) r(D.x+k,dy+2,1,D.h-2,'#0a0e18');
+  // vines from the jungle, already climbing it
+  for(let v=0;v<7;v++){ let x=E.x0+4+Math.floor(R()*100), y=top(x)+2; const len=20+Math.floor(R()*70);
+    for(let i=0;i<len;i++){ x+=Math.round(Math.sin(i*0.3+v)*0.6); r(x,y+i,1,1,i%5===0?'#3a8a3a':'#1e5a28'); if(i%6===2) r(x+1,y+i,2,1,'#2a7a34'); } }
+  for(let x=E.x0;x<E.x1;x+=2) if(hash2(x,9)<0.5) r(x,E.floor-2-Math.floor(hash2(x,3)*5),2,2+Math.floor(hash2(x,3)*5),'#2a6a30');   // weeds at its foot
+}
+// the storm breaks as he takes the part: the sky closes, the rain comes, thunder
+function drawJungleStorm(t){
+  const k=Math.min(1,t/60);
+  ctx.fillStyle=`rgba(6,10,24,${(0.38*k).toFixed(3)})`; ctx.fillRect(0,0,VW,VH);
+  const n=Math.round(150*k);
+  for(let i=0;i<n;i++){ const sp=4+(i%3), x=((i*89+frame*1.6*sp*0.3)%350)-15, y=((i*61+frame*sp*1.3)%230)-15;
+    ctx.fillStyle=i%4?'#3a4a70':'#5a6a90'; ctx.fillRect(Math.round(x),Math.round(y),1,3+(i%3)); }
+  if(t>=46&&t<58){ ctx.fillStyle=`rgba(220,230,255,${((58-t)/12*0.55).toFixed(2)})`; ctx.fillRect(0,0,VW,VH); }
+  if(t===46) SND.sfx('crash',0.3); if(t===62) SND.sfx('rumble',0.7);
+}
 function drawJungleWorld(J){
   // the jelly, until it becomes his parachute
   if(!J.att){ const x=Math.round(J.jx), y=Math.round(J.jy+Math.sin(frame*0.08)*1.5);
