@@ -85,6 +85,44 @@ and move each `J1`/`S5`/… branch out of `index.html` into its level's file. Th
 into their own folder, so a sequel gets a clean copy. Keep HOMEBOUND playing identically throughout,
 and prove it with the tests.
 
+## What the engine must allow for: the sequel
+
+The owner's brief for the sequel, as far as it affects the engine (the story is still being written):
+
+> The same spaceman and the same Amiga look. The story is about his relationship with the jellyfish.
+> He lands on purpose on a water world, because the jelly is sick, and sets out to save it. Along the
+> way he gains new powers, among them glowing tendrils on his arms, breathing underwater, opening
+> alien doors, perhaps wings, and more not yet decided. Levels are longer and built mostly from logic
+> puzzles, with a few dexterity and speed challenges. New aliens, a different tone, the same
+> sensibilities.
+
+So, beyond separating engine from content, the refactor should leave room for these:
+
+1. **Abilities as plug-ins.** The parachute is the only ability today, and it's wired straight into
+   `step()`, the jump handling, `drawPlayer`/`drawChute` and the jelly code. Give abilities one shape,
+   for example `{ id, has(), onInput, onStep (may change velocity, gravity, collisions), draw, drawHUD,
+   save }`, and have the player code ask each ability in turn. Rebuild the parachute on that shape as
+   the proof. A new power (tendrils, underwater breathing, door-opening, wings) should then be a new
+   file, not an edit to the core.
+2. **Abilities gained over time and saved.** The save currently holds the furthest level and the
+   Level 7 checkpoints. The sequel needs the set of powers held, and probably per-level puzzle state.
+3. **Water as a first-class part of the engine.** Today water is a special case: the flooded streets
+   of Level 2, the swimming and air meter of Level 4 (`level4.js`), the tide of Level 5. On a water
+   world, swimming, currents, depth, air and the surface line belong in the core physics, set per area
+   rather than per level. Underwater breathing then becomes an ability that switches the air meter off.
+4. **Reusable puzzle pieces.** HOMEBOUND already has the parts, each built by hand for one place:
+   levers (Level 5), the turning mirror (court), prisms and light beams (heart), doors that open
+   (foot), switches. A small common kit (things that can be used, things that change state, things
+   that react to state, beams that can be redirected) will make puzzle-heavy levels much cheaper.
+   Alien doors that only some powers open fit the same kit.
+5. **The jellyfish as a character.** Today the jelly exists in pieces (`J1` in Level 1, the parachute
+   flags on `P`). In the sequel it's the heart of the story: it needs its own state, moods, animation
+   and colour (the brief has it changing colour rapidly when sick), and the means to follow, react and
+   be cared for.
+6. **Longer levels.** Terrain is painted into one offscreen canvas per level. Much longer levels can
+   go over the size and memory limits of phone browsers, so terrain may need painting in chunks as
+   the camera moves. Longer levels also need checkpoints within a level, not only between levels.
+
 ## Saving, passwords, checkpoints
 
 - `localStorage['homebound-best']` (via `saveBest`/`bestLevel`): the furthest level reached.
