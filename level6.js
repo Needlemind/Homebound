@@ -219,7 +219,7 @@ function drawMountainFar(){                            // in the background, beh
     for(const q of D.farPalms){ const sx=x+q.x-48; if(sx>-96&&sx<VW) ctx.drawImage(q.img,sx,y+q.y-q.img.height+2); } }
   ctx.fillStyle='#5a9058'; ctx.fillRect(0,y+70,VW,Math.max(0,VH-y-70));
 }
-function drawMountainNear(){                           // in front of the rock, behind him
+function drawMountainNear(){                           // in front of the rock, and of him: he walks behind the palms
   const D=mtDepth(), f=1.3;
   for(const q of D.near){ const sx=mtPX(q.x,f)-48, sy=mtPY(2362,f)-q.img.height;
     if(sx>VW||sx<-96||sy>VH) continue; ctx.drawImage(q.img,sx,sy); }
