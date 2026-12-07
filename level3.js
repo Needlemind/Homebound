@@ -233,7 +233,7 @@ function updateEnemies(E){
       if(!clearLine(ox,oy,tx,ty)) continue;
       s.alarm=50; P.push=16; P.pushV=(dx>0?1:-1)*2.2; P.vy=-3; P.grnd=false; P.unseen=150; P.chute=false;
       SND.sfx('alarm'); burst(P.x+5,P.y+10,'#ffd27a',8);
-      if(!E.spotHint){ showToast(LEVEL.shore?'SPOTTED! HIDE BEHIND THE ROCKS':'SPOTTED! HIDE BEHIND THE COLUMNS',160); E.spotHint=true; }
+      if(!E.spotHint){ showToast(LEVEL.shore?'ITS GAZE KNOCKS YOU BACK. WATCH WHICH WAY IT LOOKS':LEVEL===L2?'SPOTTED! KEEP OUT OF THEIR LIGHT':'SPOTTED! HIDE BEHIND THE COLUMNS',160); E.spotHint=true; }
       break;
     }
   }
@@ -314,7 +314,7 @@ function drawSentinel(s){
   rect(x-5,y-22,11,12,'#7a5a30'); rect(x-5,y-22,11,1,'#b08a48'); rect(x-5,y-11,11,1,'#3a2610');
   rect(x-3,y-19,1,1,'#d8b060'); rect(x+3,y-19,1,1,'#d8b060'); rect(x-2,y-16,5,1,'#4a3218');
   rect(x-1-(s.dir>0?0:6)+(s.dir>0?6:0),y-20,2,7,'#5a3e20');                          // arm
-  rect(x-4,y-31,9,9,'#2a1c0e'); rect(x-3,y-30,7,7,s.alarm>0?'#7a1810':'#7a5418');     // lantern housing
+  rect(x-4,y-31,9,9,'#2a1c0e'); rect(x-3,y-30,7,7,s.alarm>0?'#7a1810':SENT_COL[SENT_MOOD()].house);     // lantern housing
   if(s.look>0&&s.look<50&&(s.look>>3)&1){ rect(x-1,y-41,2,4,'#ffd27a'); rect(x-1,y-36,2,1,'#ffd27a'); }   // '!' before it turns round
   rect(x-2,y-33,5,2,'#b08a48'); rect(x,y-35,1,2,'#b08a48');
 }
@@ -366,14 +366,14 @@ function sentinelBeams(E,cx,cy,g){
 }
 function sentinelTint(E){
   for(const s of E.sentinels){ if(!s._path) continue;
-    ctx.globalCompositeOperation='lighter'; ctx.fillStyle=s.alarm>0?'rgba(255,60,40,0.16)':'rgba(255,190,90,0.17)'; ctx.fill(s._path); ctx.globalCompositeOperation='source-over'; s._path=null; }
+    ctx.globalCompositeOperation='lighter'; ctx.fillStyle=s.alarm>0?'rgba(255,60,40,0.16)':SENT_COL[SENT_MOOD()].tint; ctx.fill(s._path); ctx.globalCompositeOperation='source-over'; s._path=null; }
 }
 function drawEnemyGlows(E){
   for(const h of E.hoarders){ if(h.stun>0) continue;
     const c=h.alert?'#ff5a7a':'#7affe8'; rect(h.x+h.dir*3,h.y-14,1,1,c); rect(h.x+h.dir*5,h.y-13,1,1,c); }
-  for(const s of E.sentinels){ const c=s.alarm>0?((frame>>2)&1?'#ff3a2a':'#ffa090'):(s.look>0&&s.look<50&&(s.look>>2)&1)?'#7a5418':'#ffd27a';
+  for(const s of E.sentinels){ const c=s.alarm>0?((frame>>2)&1?'#ff3a2a':'#ffa090'):(s.look>0&&s.look<50&&(s.look>>2)&1)?'#7a5418':SENT_COL[SENT_MOOD()].lamp;
     rect(s.x-2,s.y-29,5,5,c); rect(s.x-1,s.y-28,3,3,'#ffffff');
-    ctx.fillStyle=s.alarm>0?'rgba(255,60,40,0.25)':'rgba(255,200,100,0.18)'; ctx.fillRect(Math.round(s.x)-5,s.y-32,11,11); }
+    ctx.fillStyle=s.alarm>0?'rgba(255,60,40,0.25)':SENT_COL[SENT_MOOD()].glow; ctx.fillRect(Math.round(s.x)-5,s.y-32,11,11); }
   const K=E.king; if(!K) return;
   const kc=K.wind>0?((frame>>2)&1?'#ff3a2a':'#ffffff'):K.state==='hoard'?'#ffe08a':'#ffb030';
   rect(K.x-4,K.y-32,2,2,kc); rect(K.x+3,K.y-32,2,2,kc);

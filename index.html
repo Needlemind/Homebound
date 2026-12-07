@@ -62,6 +62,7 @@
 <script src="level7c.js"></script>
 <script src="levelq.js"></script>
 <script src="levelf.js"></script>
+<script src="sentinels.js"></script>
 <script src="audio.js"></script>
 <script>
 // ═══════════════════════════════════════════
@@ -176,6 +177,7 @@ function reset(){
   D = LEVEL.underwater ? makeDeep(LEVEL) : null;
   S5 = LEVEL.bloom ? makeShore(LEVEL) : null;
   M6 = LEVEL.mountain ? makeMountain(LEVEL) : null;
+  if(M6) M6.helpers=makeHelpers(LEVEL);
   T7 = LEVEL.tower ? makeTower(LEVEL) : null;
   H7 = LEVEL.heart ? makeHeart(LEVEL) : null;
   Q8 = (LEVEL.court||LEVEL.foot) ? makeCourt(LEVEL) : null;
@@ -456,7 +458,7 @@ function update(){
     if(unlocked&&orbs.filter(q=>q.got).length<CUR.need) unlocked=false; }
   if(J1) updateJungle(J1);
   if(S5){ updateShore(S5); if(S5.lost) return; }
-  if(M6) updateMountain(M6);
+  if(M6){ updateMountain(M6); updateHelpers(M6.helpers); }
   if(T7){ updateTower(T7); if(!T7||T7.transit||T7.caught) return; }
   if(H7){ updateHeart(H7); if(gameover) return; }
   if(Q8){ updateCourt(Q8); return; }
@@ -519,7 +521,7 @@ function draw(){
   ctx.globalAlpha=1;
   if(J1) drawJungleWorld(J1);
   if(S5) drawShoreWorld(S5);
-  if(M6) drawMountainWorld(M6);
+  if(M6){ drawMountainWorld(M6); drawHelpers(M6.helpers); }
   if(H7) drawHeartWorld(H7);
   if(Q8) drawCourtWorld(Q8);
   if(E) drawEnemies(E);

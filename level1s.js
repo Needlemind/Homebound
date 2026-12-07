@@ -6,7 +6,7 @@
 
 function makeJungle(L){
   return { jx:L.spawn.x-30, jy:L.spawn.y-70, att:false, swoop:0, said:false,
-           bloom:{x:790, g:440, r:0, seen:false, gone:false} };
+           bloom:{x:790, g:440, r:0, seen:false, gone:false}, watch:makeWatcher() };
 }
 // the jelly: a soft, curious follower until it catches him
 function updateJungle(J){
@@ -22,6 +22,7 @@ function updateJungle(J){
       const tx=P.x+5-P.dir*34+Math.sin(frame*0.013)*14, ty=P.y-52+Math.sin(frame*0.021)*8;
       J.jx+=(tx-J.jx)*0.025; J.jy+=(ty-J.jy)*0.03; }
   }
+  updateWatcher(J.watch);
   // the Bloom, glimpsed: it waits in the dark of the cave until he's close, then pulls back underground
   const B=J.bloom;
   if(!B.gone){ const d=Math.abs(P.x+5-B.x);
@@ -33,6 +34,7 @@ function drawJungleWorld(J){
   // the jelly, until it becomes his parachute
   if(!J.att){ const x=Math.round(J.jx), y=Math.round(J.jy+Math.sin(frame*0.08)*1.5);
     drawCanopy(x,y,22,9,5,null); }
+  drawWatcher(J.watch);
   // the Bloom in the cave: a knot of stems and feeling tendrils, sinking into the ground
   const B=J.bloom; if(B.gone||B.x<camX-30||B.x>camX+VW+30) return;
   const sink=Math.round(Math.pow(B.r,1.6)*40), x=B.x, g=B.g, fade=1-B.r;
