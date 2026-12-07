@@ -65,6 +65,7 @@
 <script src="sentinels.js"></script>
 <script src="bloom7.js"></script>
 <script src="bridges.js"></script>
+<script src="vistas.js"></script>
 <script src="audio.js"></script>
 <script>
 // ═══════════════════════════════════════════
@@ -191,7 +192,7 @@ function reset(){
   camX=Math.max(0,Math.min(WW-VW,SPAWN.x-VW/2)); camY=Math.max(0,Math.min(CAM_MAXY,SPAWN.y-VH*0.55));   // start framed on him
 }
 reset();
-function beginLevel(n){ paused=false; stageBan=null; SND.setSong(['jungle','city','palace','deep','shore','mountain','belly'][n]||'city'); loadLevel(n); scoreAtStart=score; reset(); mode='play'; showToast(CUR.hint,240); }
+function beginLevel(n){ paused=false; stageBan=null; SND.setSong(['jungle','city','palace','deep','shore','mountain','belly'][n]||'city'); loadLevel(n); vistaReset(); scoreAtStart=score; reset(); mode='play'; showToast(CUR.hint,240); }
 function startAt(n){ partsFound=LEVELS.slice(0,n).map(L=>L.part); score=0; saveBest(n); if(n===0){ startIntro(); return; } beginLevel(n); }   // a new game opens with the crash
 function startGame(){ if(bestLevel()>0) openSelect(); else startAt(0); }
 // end screen: continue to the next level, or back to the title after the last one
@@ -457,8 +458,9 @@ function update(){
 
   // camera: smooth follow on both axes
   const onTop=M6&&P.y+P.h<=202&&P.x>240;                                   // on the summit shelf: frame him with the giant's eye
-  camX+=((onTop?Math.min(P.x-70,Math.max(P.x-VW/2+P.w/2,300)):P.x-VW/2+P.w/2-(S5?35:0))-camX)*0.10;
-  camY+=((onTop?42:P.y-VH*(LEVEL.chase?0.42:0.55))-camY)*0.08;
+  updateVistas();                                                          // a place to stop and look: the camera drifts out to the view
+  camX+=((onTop?Math.min(P.x-70,Math.max(P.x-VW/2+P.w/2,300)):P.x-VW/2+P.w/2-(S5?35:0)+VIS.cx)-camX)*(VIS.k>0?0.03:0.10);
+  camY+=((onTop?42:P.y-VH*(LEVEL.chase?0.42:0.55)+VIS.cy)-camY)*(VIS.k>0?0.03:0.08);
   camX=Math.max(0,Math.min(WW-VW,camX));
   camY=Math.max(0,Math.min(CAM_MAXY,camY));
   if(T7){ T7.view=P.x+P.w/2; camX=T7.view-VW/2; }
@@ -540,6 +542,7 @@ function draw(){
   if(D) drawDeepWorld(D);
   const gt=frame-overAt;
   if(!(grabbing()&&gt>215)&&!(T7&&T7.transit&&T7.transit.t>6)) { drawChute(); drawPlayer(); }
+  drawVistaMarks();
   if(S5&&E) drawDayBeams(E);
   if(E) drawCovers(E);
   if(D) drawIntroHand(D);
@@ -568,6 +571,7 @@ function draw(){
   if(H7&&!gameover) drawHeartHUD(H7);
   if(Q8&&!gameover) drawCourtHUD(Q8);
   if(toastT>0&&!gameover&&!paused&&!(S5&&(S5.intro>0||S5.lost>0))){ const w=textW(toast)+8; ctx.fillStyle='rgba(4,8,18,0.8)'; ctx.fillRect((VW-w)>>1,170,w,11); pxc(toast,173,toastStory?'#ffd8a8':'#8affff'); }
+  drawVistaOverlay();
   if(!gameover&&!(Q8&&Q8.phase==='finale')) drawPauseBtn();
   if(S5) drawShoreOverlay(S5);
   if(M6&&!gameover) drawMountainOverlay(M6);
@@ -701,7 +705,7 @@ function drawGuideArrow(wx,wy){
 }
 // what the arrow points at, level by level
 function guideTarget(){
-  if(gameover||paused||Q8||H7||(T7&&LEVEL.chase)) return null;
+  if(gameover||paused||Q8||H7||(T7&&LEVEL.chase)||VIS.k>0) return null;
   if(E&&E.lever&&E.king&&E.king.hinted&&!E.lever.on) return {x:E.lever.x, y:E.lever.y-18};   // the palace: the lever the King can't resist
   if(!unlocked) return null;
   const ex=LEVEL.exit;

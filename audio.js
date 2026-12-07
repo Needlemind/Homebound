@@ -853,11 +853,13 @@ const SND = (() => {
     const rate = r ? r : name === 'step' ? 0.85 + Math.random() * 0.3 : name === 'scrap' ? 0.9 + Math.random() * 0.2 : name === 'orb' ? 0.97 + Math.random() * 0.06 : 1;
     play(B[name], rate, ac.currentTime, VOL[name], 0, 0, sfxBus);
   }
+  let duckK = 0;
+  function duck(k) { duckK = k; if (ac && musicOn) musicBus.gain.setTargetAtTime(0.6 * (1 - k), ac.currentTime, 0.4); }
   function toggleMusic() {
     musicOn = !musicOn;
-    if (ac) musicBus.gain.setTargetAtTime(musicOn ? 0.6 : 0, ac.currentTime, 0.1);
+    if (ac) musicBus.gain.setTargetAtTime(musicOn ? 0.6 * (1 - duckK) : 0, ac.currentTime, 0.1);
     return musicOn;
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && ac && ac.state !== 'running') ac.resume().catch(() => {}); });
-  return { start, sfx, toggleMusic, setSong, mountainAir, chaseMood, queenMood, finaleMood, introMood, heartMood, footMood, grabMood, get running() { return !!ac && ac.state === 'running'; } };
+  return { start, sfx, toggleMusic, duck, setSong, mountainAir, chaseMood, queenMood, finaleMood, introMood, heartMood, footMood, grabMood, get running() { return !!ac && ac.state === 'running'; } };
 })();
