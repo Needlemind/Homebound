@@ -78,6 +78,7 @@
 <script src="bloom7.js"></script>
 <script src="bridges.js"></script>
 <script src="vistas.js"></script>
+<script src="telemetry.js"></script>
 <script src="audio.js"></script>
 <script>
 // ═══════════════════════════════════════════
@@ -408,6 +409,7 @@ function rainNow(){
   return [0,false];
 }
 function update(){
+  TELE.tick();                                     // anonymous play log (off unless telemetry.js has an address)
   { const [v,m]=rainNow(), key=v.toFixed(2)+m; if(key!==rainKey){ rainKey=key; SND.rain(v,m); } }
   if(mode==='intro'){ updateIntro(); frame++; return; }
   if(mode==='bridge'){ updateBridge(); frame++; return; }
