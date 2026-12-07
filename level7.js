@@ -168,23 +168,23 @@ function updateTower(T){
     if(P.grnd&&Math.abs(P.y+P.h-v.y)<1&&Math.abs(d)<6&&valveOpen(T,v)>0.6){ T.transit={t:0,from:T.view,to:v.to,exitX:v.exitX,y:v.y}; P.vx=0; return; } }
   // rings of muscle: a long fall through one is caught, and he's squeezed back up
   const feet=P.y+P.h;
-  if(P.y>L.exit.y+60){ T.caught={t:0,ring:L.exit.y}; P.vx=0; P.vy=0; return; }          // missed the floor: the gut squeezes you back up
+  if(P.y>L.exit.y+60){ TL('reset','squeezed'); T.caught={t:0,ring:L.exit.y}; P.vx=0; P.vy=0; return; }          // missed the floor: the gut squeezes you back up
   if(L.chase&&P.chute&&P.y-P.apexY>230){                 // a float that's gone past a lap: the drive belt snatches you onto the stair below
     let best=null, bd=1e9; for(const win of [110,260]){ for(const q of L.route){ if(q.y<feet+2||q.y>feet+win) continue; const d=Math.abs(uDist(q.x+q.w/2,P.x+5)); if(d<bd){ bd=d; best=q; } } if(best) break; }
     if(best){ Object.assign(P,{x:best.x+best.w/2-5,y:best.y-P.h,vx:0,vy:0,apexY:best.y-P.h,chute:false,fold:10,foldX:best.x+best.w/2-5,foldY:best.y-P.h});
       SND.sfx('lever',0.8); SND.sfx('land'); tHint(T,'belt','THE BELT SNATCHES YOU ONTO THE STAIR',160); return; } }
-  for(const r of L.rings) if((!P.chute||P.y-P.apexY>270)&&feet0<r&&feet>=r&&P.y-P.apexY>128){ T.caught={t:0,ring:r}; tHint(T,'ring','THE GIANT SQUEEZES YOU BACK UP. FALL LESS FAR',200); P.vx=0; P.vy=0; return; }
+  for(const r of L.rings) if((!P.chute||P.y-P.apexY>270)&&feet0<r&&feet>=r&&P.y-P.apexY>128){ TL('reset','squeezed'); T.caught={t:0,ring:r}; tHint(T,'ring','THE GIANT SQUEEZES YOU BACK UP. FALL LESS FAR',200); P.vx=0; P.vy=0; return; }
   // antibodies: they ride round the column, surging on every beat. Land on top and you bounce off; touch one any other way and it hurts
   for(const c of T.cells){ c.u=((c.u+c.spd*(1+T.pulse*1.2))%TC+TC)%TC; c.wob+=0.15;
     const dx=uDist(P.x+5,c.u), dy=P.y+P.h/2-c.y;
     if(Math.abs(dy)<60&&Math.abs(dx)<150) tHint(T,'cell',"ANTIBODIES! THE GIANT'S BODY DOESN'T KNOW YOU. JUMP THEM",220);
     if(Math.abs(dx)<9&&Math.abs(dy)<16){
       if(P.vy>0&&P.y+P.h<c.y+1){ P.vy=-6.5; P.grnd=false; P.apexY=P.y; SND.sfx('flick',0.7); c.wob=0; }
-      else if(P.inv===0) towerHurt(T,c.u,3); } }
+      else if(P.inv===0){ TL('hit','antibody'); towerHurt(T,c.u,3); } } }
   // bile: the nozzles swell, drip, then spray on the beat
   for(const j of L.jets){ const dx=uDist(P.x+5,j.x);
     if(Math.abs(dx)<120&&Math.abs(j.y-feet)<70) tHint(T,'bile','BILE SPRAYS ON THE BEAT. CROSS BETWEEN',200);
-    if(jetFiring(T)&&Math.abs(dx)<8&&feet>j.top+8&&P.y<j.y&&P.inv===0) towerHurt(T,j.x,3); }
+    if(jetFiring(T)&&Math.abs(dx)<8&&feet>j.top+8&&P.y<j.y&&P.inv===0){ TL('hit','bile'); towerHurt(T,j.x,3); } }
   if(T.bt===0&&L.jets.some(j=>Math.abs(j.y-feet)<160)) SND.sfx('splash',1.7);
   updateFalling(T); for(const o of orbs) if(o.cool>0) o.cool--;
   // at the bottom and still short? the giant gives back what its body took: the missing scrap, laid out past the great valve

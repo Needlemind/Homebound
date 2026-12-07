@@ -213,7 +213,7 @@ function updateEnemies(E){
     h.anim+=sp*0.35;
     if(ov(P.x,P.y,P.w,P.h,h.x-7,h.y-11,14,11)){
       if(pb<=h.y-7&&P.vy>=0){ h.stun=260; P.vy=-6; P.grnd=false; score+=100; SND.sfx('stomp'); burst(h.x,h.y-10,'#ffe0a0',8); }
-      else if(P.inv===0){ hurtPlayer(h.x,3,E.pinchHint?null:'A HOARDER PINCHED YOUR SCRAP! JUMP ON IT'); E.pinchHint=true; }
+      else if(P.inv===0){ TL('hit','hoarder'); hurtPlayer(h.x,3,E.pinchHint?null:'A HOARDER PINCHED YOUR SCRAP! JUMP ON IT'); E.pinchHint=true; }
     }
   }
   if(P.unseen>0) P.unseen--;
@@ -250,7 +250,7 @@ function updateEnemies(E){
     const dx=P.x+5-K.x, near=Math.abs(feet-K.y)<34;
     if(!K.hinted&&near&&Math.abs(dx)<190){ K.hinted=true; showToast('THE KING GUARDS THE CORE. A LEVER, UP ON THE LEFT...',240); }
     const close=P.grnd&&near&&Math.abs(dx)<42&&P.inv===0;            // jump over him and he can't reach you
-    if(K.wind>0){ if(--K.wind===0&&close){ K.lunge=20; hurtPlayer(K.x,3,null); } }
+    if(K.wind>0){ if(--K.wind===0&&close){ K.lunge=20; TL('hit','king'); hurtPlayer(K.x,3,null); } }
     else if(close){ K.wind=40; SND.sfx('stomp'); }
   } else if(K.state==='walk'){
     const tx=C.x+24; K.x+=Math.max(-1.1,Math.min(1.1,tx-K.x)); K.anim+=0.08;

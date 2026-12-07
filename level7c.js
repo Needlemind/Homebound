@@ -156,7 +156,7 @@ function updateChase(T){
       const dx=uDist(P.x+5,c.u+6);
       if(Math.abs(dx)<10&&feet>q.y-9&&P.y<q.y){
         if(P.vy>0&&feet<q.y-3){ c.st='flat'; c.t=0; P.vy=-5.5; P.grnd=false; P.apexY=P.y; SND.sfx('flick',0.8); burst(P.x+5,feet,'#e86a40',6); }
-        else if(P.inv===0){ P.push=14; P.pushV=(Math.sign(dx)||-1)*2.6; P.vy=-3.5; P.grnd=false; P.inv=50; SND.sfx('pinch'); burst(P.x+5,P.y+8,'#ffffff',5); } } }
+        else if(P.inv===0){ TL('hit','crab'); P.push=14; P.pushV=(Math.sign(dx)||-1)*2.6; P.vy=-3.5; P.grnd=false; P.inv=50; SND.sfx('pinch'); burst(P.x+5,P.y+8,'#ffffff',5); } } }
     else if(c.st==='flat'){ if(++c.t>40) c.st='gone'; }
   }
   // through the hatch after him

@@ -475,7 +475,7 @@ function update(){
     if(!P.chute&&!(J1&&!J1.att)&&(!T7||LEVEL.chase)&&!Q8&&P.vy>0&&P.y-P.apexY>(LEVEL.chase?44:CHUTE_FALL)){ P.chute=true; P.chuteT=0; SND.sfx('chute'); }
   }
   if(P.fold>0) P.fold--;
-  if(P.y>WH+40){ Object.assign(P,{x:SPAWN.x,y:SPAWN.y,vx:0,vy:0,inv:90}); }
+  if(P.y>WH+40){ TL('reset','pit'); Object.assign(P,{x:SPAWN.x,y:SPAWN.y,vx:0,vy:0,inv:90}); }
 
   if(P.grnd&&moving){
     if(++P.at>(inWater?5:2)){P.at=0;P.anim=(P.anim+1)%8; if(P.anim===0||P.anim===4) SND.sfx('step');}

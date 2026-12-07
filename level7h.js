@@ -170,7 +170,7 @@ function heartHold(H){
     P.vx=0; return true; }
   const down=K['ArrowDown']||K['KeyS'];
   if(!down) H.eat=false;
-  if(down&&!H.dn&&P.grnd){ const q=hPrismNear(H); if(q){ q.o=(q.o+1)%4; q.spin=8; H.eat=true; SND.sfx('lever',1.3); } }
+  if(down&&!H.dn&&P.grnd){ const q=hPrismNear(H); if(q){ q.o=(q.o+1)%4; q.spin=8; H.eat=true; SND.sfx('lever',1.3); TL('ev','prism',{room:hRoomAt(P.x+5,P.y+11).id}); } }
   H.dn=down;
   return false;
 }
@@ -195,7 +195,7 @@ function updateHeart(H){
   let fixedN=0;
   for(const id in H.rooms){ const S=H.rooms[id]; hTrace(S);
     for(const q of S.prisms) if(q.spin>0) q.spin--;
-    if(S.hit&&!S.fixed){ S.fixed=true; S.at=frame; const cp=hCell(S.R,S.R.crystal.c,S.R.crystal.r);
+    if(S.hit&&!S.fixed){ S.fixed=true; S.at=frame; TL('ev','mended',{room:id}); const cp=hCell(S.R,S.R.crystal.c,S.R.crystal.r);
       burst(cp.x+8,cp.y+8,HEART_COL[id],24); burst(cp.x+8,cp.y+8,'#ffffff',10); SND.sfx('orb');
       const left=Object.values(H.rooms).filter(s=>!s.fixed).length;
       showToast(left?`THE ${id.toUpperCase()} LINE IS MENDED. ${left} TO GO`:'ALL FOUR LINES MENDED',200); }

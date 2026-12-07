@@ -254,7 +254,7 @@ function updateDeep(D){
   if(fill) D.o2=Math.min(1,D.o2+fill);
   else if(t>TORCH_OFF&&!gameover) D.o2-=1/(AIR_SECS*60);
   if(D.o2<0.25&&!fill&&++D.beep>=(D.o2<0.1?24:48)){ D.beep=0; SND.sfx('o2'); if(!D.lowHint){ D.lowHint=true; showToast('LOW ON AIR! FIND A VENT',150); } }
-  if(D.o2<=0){ D.o2=0; D.out=1; SND.sfx('drop'); }
+  if(D.o2<=0){ D.o2=0; D.out=1; TL('reset','blackout'); SND.sfx('drop'); }
 }
 // once, the giant reaches up through the floor of the east tunnel: not that way
 const BLOCK={x:690, top:338, low:430};

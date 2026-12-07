@@ -1,3 +1,5 @@
+// play log hook: TL('hit','hoarder'), TL('reset','pit'), TL('ev','queen',{...}). Does nothing if the log is off or missing.
+const TL=(f,...a)=>{ try{ if(typeof TELE!=='undefined'&&TELE[f]) TELE[f](...a); }catch(e){} };
 // Level geometry + pre-rendered terrain art.
 // WW/WH/LEVEL always describe the level being played; loadLevel() in the main script swaps them.
 let WW = 2400, WH = 480, LEVEL;
