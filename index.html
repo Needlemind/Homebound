@@ -719,7 +719,10 @@ function guideTarget(){
 const STAGES={ chase:{name:'DOWN THE LEG', pw:'CHASE', hint:''},
                court:{name:'THE QUEEN\'S COURT', pw:'QUEEN', hint:''} };
 let stageBan=null;
-function stageCheckpoint(k){ stageBan={...STAGES[k],k,f0:frame}; if(STAGES[k].hint) showToast(STAGES[k].hint,240); }
+const CP_KEY='homebound-checkpoints';
+function checkpointsReached(){ try{ return parseInt(localStorage.getItem(CP_KEY))||0; }catch(e){ return 0; } }
+function stageCheckpoint(k){ try{ const n=k==='court'?2:1; if(n>checkpointsReached()) localStorage.setItem(CP_KEY,String(n)); }catch(e){}
+  stageBan={...STAGES[k],k,f0:frame}; if(STAGES[k].hint) showToast(STAGES[k].hint,240); }
 function drawBanner(a,b,pw,bf){
   const w=Math.max(textW(a),textW(b),textW(pw))+20, h=pw?36:26;
   if(bf>170&&(frame&2)) return;
@@ -828,25 +831,29 @@ function drawSelect(t){
 // ── Pause menu: the II button on screen, or P / Esc on a keyboard ──
 let paused=false, pauseCur=0;
 const PAUSE_BTN={x:VW-13,y:0,w:13,h:10};
-const PAUSE_OPTS=['RESUME','RESTART LEVEL','QUIT TO TITLE'];
+const PAUSE_OPTS=['RESUME','RESTART LEVEL','PASSWORDS','QUIT TO TITLE'];
+let pausePw=false;                                   // the list of passwords he's earned, for those of us who forget
 const PAUSE_ROW=i=>({x:(VW-120)>>1,y:74+i*18,w:120,h:14});
 function quitToTitle(){ paused=false; mode='title'; titleT=0; SND.setSong('jungle'); }
-function openPause(){ paused=true; pauseCur=0; for(const k in K) K[k]=false; }
+function openPause(){ paused=true; pausePw=false; pauseCur=0; for(const k in K) K[k]=false; }
 function choosePause(i){
   if(i===0) paused=false;
   else if(i===1){ paused=false; const st=LEVEL===L7C?'chase':(LEVEL===L7Q||LEVEL===L7F)?'court':null;   // in Level 7, back to the last checkpoint
     reset(); if(st==='chase') enterChase(); else if(st==='court') enterCourt(); else showToast(CUR.hint,160); }
+  else if(i===2){ pausePw=true; SND.sfx('step'); }
   else quitToTitle();
 }
 function pauseKey(e){
   if(e.repeat&&!/Arrow/.test(e.code)) return;
   const k=e.code;
+  if(pausePw){ pausePw=false; SND.sfx('step'); return; }               // any key: back to the menu
   if(k==='Escape'||k==='KeyP'){ paused=false; return; }
   if(k==='ArrowUp'||k==='KeyW'||(e.touch&&k==='Space')){ pauseCur=(pauseCur+PAUSE_OPTS.length-1)%PAUSE_OPTS.length; SND.sfx('step'); }
   else if(k==='ArrowDown'||k==='KeyS'){ pauseCur=(pauseCur+1)%PAUSE_OPTS.length; SND.sfx('step'); }
   else if(k==='ArrowRight'||(!e.touch&&(k==='Space'||k==='Enter'))) choosePause(pauseCur);
 }
 function pauseTap(p){
+  if(pausePw){ pausePw=false; return; }
   for(let i=0;i<PAUSE_OPTS.length;i++) if(inBox(p,PAUSE_ROW(i),2)){ choosePause(i); return; }
   if(inBox(p,PAUSE_BTN,6)) paused=false;
 }
@@ -856,9 +863,21 @@ function drawPauseBtn(){
 }
 function drawPause(t){
   ctx.fillStyle='rgba(2,4,14,0.72)'; ctx.fillRect(0,11,VW,VH-11);
+  if(pausePw){ drawPasswords(); return; }
   pxc('PAUSED',54,'#8affff');
-  PAUSE_OPTS.forEach((o,i)=>drawBox(PAUSE_ROW(i),o,i===pauseCur,t,i===2?'#ffc060':'#ffffff'));
-  pxc(TOUCH?'TAP AN OPTION':'UP DOWN TO CHOOSE   ENTER   P TO RESUME',136,'#8a94c8');
+  PAUSE_OPTS.forEach((o,i)=>drawBox(PAUSE_ROW(i),o,i===pauseCur,t,i===3?'#ffc060':'#ffffff'));
+  pxc(TOUCH?'TAP AN OPTION':'UP DOWN TO CHOOSE   ENTER   P TO RESUME',152,'#8a94c8');
+}
+// every level reached so far, with its password; and Level 7's checkpoints once he's reached them
+function drawPasswords(){
+  pxc('PASSWORDS',34,'#8affff');
+  const rows=[], best=bestLevel(), cp=checkpointsReached();
+  LEVELS.forEach((L,i)=>{ if(i>best||!L.password) return; rows.push([`LEVEL ${L.num}  ${L.name}`,L.password]);
+    if(i===LEVELS.length-1){ if(cp>=1) rows.push(['   '+STAGES.chase.name,STAGES.chase.pw]); if(cp>=2) rows.push(['   '+STAGES.court.name,STAGES.court.pw]); } });
+  if(!rows.length) pxc('NONE YET. FINISH LEVEL 1 TO EARN ONE',90,'#8a94c8');
+  const x0=34, x1=VW-34, y0=50;
+  rows.forEach(([a,b],i)=>{ const y=y0+i*12; px(a,x0,y,'#ffffff'); px(b,x1-textW(b),y,'#ffc060'); });
+  pxc(TOUCH?'TAP TO GO BACK':'ANY KEY TO GO BACK',y0+Math.max(rows.length,3)*12+12,'#8a94c8');
 }
 
 // ── Main loop ─────────────────────────────
