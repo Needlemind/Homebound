@@ -23,6 +23,7 @@ On a phone, play in landscape with the on-screen controls.
 - `audio.js`: the music and sound effects, synthesised with Web Audio
 - `intro.js`: the opening scene, the Kestrel coming down
 - `hero.js`, `ship.js`, `title.js`, `bg.js`, `bg2.js`: the spaceman, the Kestrel, the title screen, backgrounds
+- `level1s.js`: Level 1's first encounters: the jelly that becomes his parachute, and the Bloom glimpsed in the cave
 - `level*.js`: one file per level; Level 7 is split into the tower (`level7.js`), the heart (`level7h.js`),
   the chase (`level7c.js`), the Queen's court (`levelq.js`) and the finale (`levelf.js`)
 

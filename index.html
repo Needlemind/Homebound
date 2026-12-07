@@ -50,6 +50,7 @@
 <script src="hero.js"></script>
 <script src="bg.js"></script>
 <script src="level.js"></script>
+<script src="level1s.js"></script>
 <script src="level2.js"></script>
 <script src="bg2.js"></script>
 <script src="level3.js"></script>
@@ -161,7 +162,7 @@ const endDelay=()=>LEVEL.abyss?GRAB_END:LEVEL.dawn?250:50;
 const canReplay=()=>gameover&&frame-overAt>endDelay()+60;
 let partsFound=[], scoreAtStart=0;
 let nagAt=-999, unlocked=false;
-let E=null, D=null, S5=null, M6=null, T7=null, H7=null, orbs, parts, score, gameover, win, frame, blink, camX, camY, toast, toastT, beamT;
+let J1=null, E=null, D=null, S5=null, M6=null, T7=null, H7=null, orbs, parts, score, gameover, win, frame, blink, camX, camY, toast, toastT, beamT;
 const P={x:0,y:0,vx:0,vy:0,w:10,h:22,grnd:false,dir:1,anim:0,at:0,inv:0,drop:0,on:'',
          apexY:0,chute:false,chuteT:0,fold:0,foldX:0,foldY:0,push:0,pushV:0};
 const CHUTE_FALL = 100;   // ≈4.5× hero height before the canopy deploys
@@ -178,6 +179,7 @@ function reset(){
   T7 = LEVEL.tower ? makeTower(LEVEL) : null;
   H7 = LEVEL.heart ? makeHeart(LEVEL) : null;
   Q8 = (LEVEL.court||LEVEL.foot) ? makeCourt(LEVEL) : null;
+  J1 = LEVEL===L1 ? makeJungle(LEVEL) : null;
   unlocked=false; nagAt=-999; partUnlockAt=-999;
   Object.assign(P,{x:SPAWN.x,y:SPAWN.y,vx:0,vy:0,grnd:false,dir:1,anim:0,at:0,inv:0,drop:0,on:'',
                    apexY:SPAWN.y,chute:false,chuteT:0,fold:0,wet:false,push:0,pushV:0,unseen:0});
@@ -429,7 +431,7 @@ function update(){
   } else {
     P.apexY=Math.min(P.apexY,P.y);
     if(inWater) P.apexY=P.y;
-    if(!P.chute&&(!T7||LEVEL.chase)&&!H7&&!Q8&&P.vy>0&&P.y-P.apexY>(LEVEL.chase?44:CHUTE_FALL)){ P.chute=true; P.chuteT=0; SND.sfx('chute'); }
+    if(!P.chute&&!(J1&&!J1.att)&&(!T7||LEVEL.chase)&&!H7&&!Q8&&P.vy>0&&P.y-P.apexY>(LEVEL.chase?44:CHUTE_FALL)){ P.chute=true; P.chuteT=0; SND.sfx('chute'); }
   }
   if(P.fold>0) P.fold--;
   if(P.y>WH+40){ Object.assign(P,{x:SPAWN.x,y:SPAWN.y,vx:0,vy:0,inv:90}); }
@@ -452,6 +454,7 @@ function update(){
 
   if(E){ updateEnemies(E); updateLooseOrbs();
     if(unlocked&&orbs.filter(q=>q.got).length<CUR.need) unlocked=false; }
+  if(J1) updateJungle(J1);
   if(S5){ updateShore(S5); if(S5.lost) return; }
   if(M6) updateMountain(M6);
   if(T7){ updateTower(T7); if(!T7||T7.transit||T7.caught) return; }
@@ -514,6 +517,7 @@ function draw(){
   if(!T7&&!H7) orbs.forEach(drawScrap);
   parts.forEach(p=>{ctx.globalAlpha=Math.min(1,p.life/32);ctx.fillStyle=p.col;ctx.fillRect(p.x|0,p.y|0,2,2);});
   ctx.globalAlpha=1;
+  if(J1) drawJungleWorld(J1);
   if(S5) drawShoreWorld(S5);
   if(M6) drawMountainWorld(M6);
   if(H7) drawHeartWorld(H7);
