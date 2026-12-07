@@ -195,7 +195,7 @@ function updateTower(T){
     for(let i=0;i<want&&i<spare.length;i++){ const o=spare.find(o=>!o.gift); if(!o) break; const k=orbs.filter(o=>o.gift&&!o.got).length;
       Object.assign(o,{lost:false,gift:true,x:((L.exit.x+20+k*8)%TC+TC)%TC,y:F.y-11-(k>=10?14:0),cool:20+k*4});
       burst(o.x+3,o.y+5,'#ffc060',4); }
-    if(want>0){ SND.sfx('orb',0.8); tHint(T,'gift','THE GIANT GIVES BACK THE SCRAP ITS BODY TOOK',220); }
+    if(want>0){ SND.sfx('orb',0.8); tHint(T,'gift','~THE GIANT GIVES BACK THE SCRAP ITS BODY TOOK',220); }
   }
   if(L.pistons.some(q=>Math.abs(q.y-feet)<200)) tHint(T,'piston','PISTONS PUSH OUT ON THE BEAT',200);
   // something scuttles past, round the far side of the column, carrying a glint of scrap

@@ -99,3 +99,11 @@ function drawHelpers(H){
       for(let f=0;f<4;f++) rect(px0+1+f*4,py0-2,2,2,'#b08a48'); }
   }
 }
+
+// first sight: say what a sentinel does before it catches you, not only after
+const SENT_FIRST=()=>LEVEL===L2?'A SENTINEL! KEEP OUT OF ITS LIGHT':LEVEL===L5?'A BURIED HEAD. WATCH WHICH WAY IT LOOKS':'SENTINELS GUARD THE PALACE. HIDE BEHIND THE COLUMNS';
+const _updateEnemies=updateEnemies;
+updateEnemies=function(E){
+  _updateEnemies(E);
+  if(!E.firstHint) for(const s of E.sentinels) if(s.x>camX+8&&s.x<camX+VW-8&&s.y>camY+20&&s.y<camY+VH){ E.firstHint=true; if(frame>200) showToast(SENT_FIRST(),200); else E.firstHint=false; break; }
+};

@@ -66,7 +66,7 @@ function courtHold(Q){
   if(Q.phase==='finale'){ qFinale(Q,++Q.ft); return true; }
   if(Q.phase==='intro'){ const t=++Q.pt; P.vx=0;
     camX+=((t<70?0:t<250?160:Math.max(0,Math.min(160,P.x-150)))-camX)*0.05;
-    if(t===40) showToast('THE COURT OF THE CRAB QUEEN',200);
+    if(t===40) showToast('~THE COURT OF THE CRAB QUEEN',200);
     if(t===110){ qSay(k,'MY QUEEN! I BRING YOU THE SHINY ONE\'S PRIZE!',110); k.st='bow'; }
     if(t===150){ q.st='wake'; q.t=0; SND.sfx('rumble',0.6); }
     if(t===200){ Q.shake=24; SND.sfx('crash',0.5); SND.sfx('pinch',0.4); }
@@ -78,12 +78,12 @@ function courtHold(Q){
   if(Q.phase==='between'){ const t=++Q.pt; P.vx=0;
     if(q.st==='leap') qLeap(Q);
     if(t===30){ q.st='leap'; q.jump={t:0,x0:q.x,x1:452,up:true}; }
-    if(t===100) showToast(Q.round===2?'THE MOON IS DOWN. DAWN IS COMING':'THE SUN IS RISING',200);
+    if(t===100) showToast(Q.round===2?'~THE MOON IS DOWN. DAWN IS COMING':'~THE SUN IS RISING',200);
     if(t>=200){ Q.phase='fight'; courtPlaces(Q);
       if(Q.round===2) qHint(Q,'r2','THE FIRST LIGHT FALLS ON THE OTHER MIRROR',220);
       if(Q.round===3) qHint(Q,'r3','THE KING HAS YOUR HULL PLATE. IT SHINES LIKE THE SUN',240); }
     return true; }
-  if(Q.phase==='out'){ const t=++Q.pt; if(t===1){ SND.sfx('drop',0.6); showToast('SHE THROWS YOU OUT OF HER COURT!',150); }
+  if(Q.phase==='out'){ const t=++Q.pt; if(t===1){ SND.sfx('drop',0.6); showToast('~SHE THROWS YOU OUT OF HER COURT!',150); }
     if(t===70){ courtPlaces(Q); } if(t>=110){ Q.phase='fight'; } return true; }
   if(Q.phase==='won'){ const t=++Q.pt; P.vx=0; qWon(Q,t); return true; }
   return false;
@@ -117,7 +117,7 @@ function updateCourt(Q){
     if(near&&Q.door<0.02&&!Q.opening){ Q.opening=true; SND.sfx('rumble',0.5); }
     if(Q.door>0.6) L7F.doorBlock.y=-999;
     if(Q.door>0.6&&P.x>300&&Q.fade===0) Q.fade=1;
-    if(Q.t===40) showToast('THE INSIDE OF THE FOOT',160);
+    if(Q.t===40) showToast('~THE INSIDE OF THE FOOT',160);
     return; }
   SND.queenMood(Q.round,0);
   if(Q.phase!=='fight') return;
@@ -165,7 +165,7 @@ function updateCourt(Q){
   else if(q.st==='dazzled'){ if(q.t>=R.dazzle){ q.st='walk'; q.immune=150; q.cool=40; qSay(k,'SHE SEES YOU NOW!',60); } }
   else if(q.st==='hurt'){ if(q.t===1){ Q.shake=30; SND.sfx('crash',0.8); SND.sfx('rumble',0.7); }
     if(q.t===24){ for(const i of Q.round===1?[0]:Q.round===2?[1]:[2,3]) Q.chains[i]=0; Q.shake=16; SND.sfx('lever',0.6); SND.sfx('crash',0.5);
-      showToast(Q.round<3?'HER THRASHING TEARS AWAY ONE OF THE PINK VINES!':'THE LAST VINE TEARS AWAY! THE GIANT IS FREE!',200); }
+      showToast(Q.round<3?'~HER THRASHING TEARS AWAY ONE OF THE PINK VINES!':'~THE LAST VINE TEARS AWAY! THE GIANT IS FREE!',200); }
     if(q.t>=70){ if(Q.round<3){ Q.round++; Q.phase='between'; Q.pt=0; q.st='walk'; } else { Q.phase='grab'; Q.pt=0; } } }
   for(const w of q.waves){ w.x+=w.d*2.6; if(Math.abs(px5-w.x)<7&&feet>QGY-8) qHurtPlayer(Q,w.x,2.2); }
   q.waves=q.waves.filter(w=>w.x>130&&w.x<440);
@@ -226,9 +226,9 @@ function qCoach(Q){
 // victory: she falls, and the chains that hold the giant snap one by one
 function qWon(Q,t){
   const q=Q.queen, k=Q.king; SND.queenMood(3,Math.min(1,t/120));
-  if(t===1){ q.st='down'; Q.shake=40; SND.sfx('crash',0.9); SND.sfx('rumble',0.8); showToast('THE QUEEN IS BEATEN!',200); qSay(k,'MY QUEEN! I... I SURRENDER!',120); k.st='bow'; }
+  if(t===1){ q.st='down'; Q.shake=40; SND.sfx('crash',0.9); SND.sfx('rumble',0.8); showToast('~THE QUEEN IS BEATEN!',200); qSay(k,'MY QUEEN! I... I SURRENDER!',120); k.st='bow'; }
   for(let i=0;i<4;i++) if(t===90+i*40){ Q.chains[i]=0; Q.shake=16; SND.sfx('crash',0.7); SND.sfx('lever',0.6); }
-  if(t===260){ showToast('THE VINES LET GO! THE GIANT IS FREE',260); SND.sfx('heart',0.6); }
+  if(t===260){ showToast('~THE VINES LET GO! THE GIANT IS FREE',260); SND.sfx('heart',0.6); }
   if(t===300&&!partsFound.includes(3)) partsFound.push(3);
   if(t===420){ gameover=true; win=true; overAt=frame; score+=5000; SND.sfx('win'); }
   camX+=(Math.max(0,Math.min(160,P.x-150))-camX)*0.05;
@@ -470,11 +470,7 @@ function drawCourtFG(Q){
     if(Q.fade>0){ ctx.fillStyle=`rgba(230,240,255,${Math.min(1,Q.fade/40).toFixed(2)})`; ctx.fillRect(0,0,VW,VH); }
     return; }
   if(Q.phase==='fight'&&!gameover){
-    if(Q.arrow&&(frame>>4)%4!==3){ const sx=Q.arrow.x-camX;
-      if(sx<6||sx>VW-6){ const r=sx>VW-6, ex=r?VW-4:4, ey=Math.round(Q.arrow.y-camY), b=Math.round(Math.abs(Math.sin(frame/8))*3)*(r?-1:1);   // off screen: point the way
-        for(let i=0;i<5;i++){ ctx.fillStyle='#000'; ctx.fillRect(ex+b+(r?-i-1:i),ey-i-1,1,i*2+3); } for(let i=0;i<5;i++){ ctx.fillStyle='#ffe060'; ctx.fillRect(ex+b+(r?-i:i),ey-i,1,i*2+1); } ctx.fillRect(ex+b+(r?-10:5),ey-1,6,3); }
-      else { const ax=Math.round(Q.arrow.x-camX), ay=Math.round(Q.arrow.y-camY-Math.abs(Math.sin(frame/8))*5);
-      for(let i=0;i<5;i++){ ctx.fillStyle='#000'; ctx.fillRect(ax-i-1,ay-i-1,i*2+3,1); } for(let i=0;i<5;i++){ ctx.fillStyle=i<2?'#ffffff':'#ffe060'; ctx.fillRect(ax-i,ay-i,i*2+1,1); } ctx.fillStyle='#ffe060'; ctx.fillRect(ax-1,ay-10,3,6); } }
+    if(Q.arrow) drawGuideArrow(Q.arrow.x,Q.arrow.y);
     if(Q.coach){ const w=textW(Q.coach)+8; ctx.fillStyle='rgba(4,8,18,0.82)'; ctx.fillRect((VW-w)>>1,24,w,11); pxc(Q.coach,27,(frame>>5)%2?'#ffe060':'#fff2b0'); } }
   if(Q.phase==='grab') drawGrabFG(Q);
   if(Q.phase==='finale'){ drawFinale(Q); return; }

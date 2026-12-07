@@ -269,7 +269,7 @@ function shoreHold(S){
     S.lost++;
     const gx=Math.max(0,Math.min(WW-VW,LEVEL.cradle.x-200)); camX+=(gx-camX)*0.06;
     if(S.lost===30) SND.sfx('crash');
-    if(S.lost>=230){ shoreRetry=true; reset(); shoreRetry=false; showToast('IT GOT THERE FIRST',150); }
+    if(S.lost>=230){ shoreRetry=true; reset(); shoreRetry=false; showToast('~IT GOT THERE FIRST',150); }
     return true;
   }
   return false;

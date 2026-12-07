@@ -163,7 +163,7 @@ function heartHold(H){
   if(H.theft&&H.theft.t<130){ const t=++H.theft.t;
     if(t===1) SND.sfx('stomp',0.6);
     if(t===26){ SND.sfx('stomp',0.8); burst(HEART_CORE.x,HEART_CORE.y-26,'#ffffff',8); }
-    if(t===44){ SND.sfx('pinch',0.6); showToast("THE KING CRAB! HE'S STOLEN THE HULL PLATE!",220); }
+    if(t===44){ SND.sfx('pinch',0.6); showToast("~THE KING CRAB! HE'S STOLEN THE HULL PLATE!",220); }
     if(t===72){ SND.sfx('rumble'); }
     if(t===112) SND.sfx('splash',0.7);
     if(t===128) showToast("AFTER HIM! DOWN INTO THE GIANT'S LEG",260);
@@ -208,12 +208,12 @@ function updateHeart(H){
     H.next=fixedN===4?44:Math.round(50+(4-fixedN)*12+Math.random()*(4-fixedN)*25); H.pulse=1; }
   H.pulse=Math.max(0,(H.pulse||0)-0.05);
   // hints
-  hHint(H,'enter','THE HEART IS BROKEN. ITS WIRES ARE CUT',240);
+  hHint(H,'enter','~THE HEART IS BROKEN. ITS WIRES ARE CUT',240);
   if(R.src&&!H.rooms[R.id].fixed) hHint(H,'room','CARRY THE LIGHT TO THE CRYSTAL. DOWN TURNS A PRISM',260);
   // the heart opens
   if(fixedN===4&&H.open<0){ H.open=0; }
   if(H.open>=0){ H.open++;
-    if(H.open===40){ showToast('THE HEART BEATS AGAIN. IT OPENS...',220); SND.sfx('rumble'); }
+    if(H.open===40){ showToast('~THE HEART BEATS AGAIN. IT OPENS...',220); SND.sfx('rumble'); }
     if(H.open===120){ burst(HEART_CORE.x,HEART_CORE.y,'#ffffff',30); SND.sfx('win'); }
     if(H.open>140&&!H.done&&ov(P.x,P.y,P.w,P.h,HEART_CORE.x-30,HEART_CORE.y-14,60,80)){ H.done=true; H.theft={t:0}; P.vx=0; } }
   // after the King: the hole he went down is still open in the floor

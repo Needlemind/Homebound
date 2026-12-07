@@ -130,14 +130,14 @@ const HERO = buildHeroSprites();
 const BG = buildBackground();
 const TERRAIN = buildTerrain(L1);
 const LEVELS=[
-  {L:L1, part:0, need:25, num:1, name:'THE JUNGLE', bg:BG, terrain:TERRAIN, hint:'ARROWS MOVE   M MUSIC'},
+  {L:L1, part:0, need:25, num:1, name:'THE JUNGLE', bg:BG, terrain:TERRAIN, hint:'ARROWS MOVE. UP OR SPACE JUMPS'},
   {L:L2, part:1, need:25, num:2, name:'THE DROWNED CITY', password:'BRINE', hint:'THE STREETS ARE FLOODED. STAY HIGH',
    build(){ this.bg=buildCityBackground(); this.terrain=buildCityTerrain(L2); Object.assign(this,buildLightmap(L2)); }},
   {L:L3, part:6, need:25, num:3, name:'THE SUNKEN PALACE', password:'CROWN', hint:'HOARDERS WANT YOUR SCRAP. JUMP ON THEIR SHELLS',
    build(){ if(!LEVELS[1].bg) LEVELS[1].build(); this.bg=LEVELS[1].bg; this.terrain=buildPalaceTerrain(L3); Object.assign(this,buildLightmap(L3)); }},
   {L:L4, part:5, need:20, num:4, name:'THE DEEP', password:'ABYSS', hint:'SWIM WITH JUMP. HOLD IT TO KEEP KICKING',
    build(){ this.bg=buildDeepBackground(); this.terrain=buildCaveTerrain(L4); this.dark=buildCaveDark(L4); this.rim=L4.rim; }},
-  {L:L5, part:2, need:18, num:5, name:'THE SHORE', password:'DUNES', hint:'PULL THE THREE SWITCHES. FREE THE LANDING GEAR',
+  {L:L5, part:2, need:18, num:5, name:'THE SHORE', password:'DUNES', hint:'PULL THE THREE LEVERS. FREE THE LANDING GEAR',
    build(){ this.bg=buildShoreBackground(); this.terrain=buildShoreTerrain(L5); }},
   {L:L6, part:4, need:22, num:6, name:'THE MOUNTAIN', password:'PEAKS', hint:'CLIMB. IF YOU FALL, THE CHUTE WILL CATCH YOU',
    build(){ this.bg=buildMountainBackground(); this.terrain=buildMountainTerrain(L6); }},
@@ -160,6 +160,7 @@ function loadSave(){ return bestLevel()>0?{best:bestLevel()}:null; }
 // ── State ─────────────────────────────────
 let mode='title', titleT=0, overAt=0;
 const TOUCH=window.matchMedia&&matchMedia('(pointer: coarse)').matches;
+if(TOUCH) LEVELS[0].hint='USE THE PADS TO MOVE AND JUMP';
 const endDelay=()=>LEVEL.abyss?GRAB_END:LEVEL.dawn?250:50;
 const canReplay=()=>gameover&&frame-overAt>endDelay()+60;
 let partsFound=[], scoreAtStart=0;
@@ -198,7 +199,12 @@ function advance(){
   else { mode='title'; titleT=0; SND.setSong('jungle'); }
 }
 
-function showToast(t,dur){ toast=t; toastT=dur||100; }
+// Guidance, the same everywhere:
+//   cyan line   how something works, or what to do (first time only)
+//   warm line   the story: what's happening (marked with a leading ~)
+//   yellow arrow  where to go next: the exit once you have enough scrap, or the thing you're stuck on
+let toastStory=false;
+function showToast(t,dur){ toastStory=t[0]==='~'; toast=toastStory?t.slice(1):t; toastT=dur||100; }
 
 // ── Input ─────────────────────────────────
 const K={};
@@ -548,6 +554,7 @@ function draw(){
     ctx.fillStyle='rgba(2,4,12,0.85)'; ctx.fillRect(x,22,w,11); ctx.fillStyle='#ff6ae0'; ctx.fillRect(x,22,w,1); ctx.fillRect(x,32,w,1);
     px(s1,x+6,25,'#8affff'); px(s2,x+16+textW(s1),25,'#ffc060'); }
 
+  { const g=guideTarget(); if(g) drawGuideArrow(g.x,g.y); }
   if(!(Q8&&(Q8.phase==='finale'||(Q8.phase==='grab'&&Q8.pt>=330)))) drawHUD();
   if(D&&!gameover) drawDeepHUD(D);
   if(S5&&!gameover) drawShoreHUD(S5);
@@ -555,7 +562,7 @@ function draw(){
   if(T7&&!gameover) drawTowerHUD(T7);
   if(H7&&!gameover) drawHeartHUD(H7);
   if(Q8&&!gameover) drawCourtHUD(Q8);
-  if(toastT>0&&!gameover&&!paused&&!(S5&&(S5.intro>0||S5.lost>0))){ const w=textW(toast)+8; ctx.fillStyle='rgba(4,8,18,0.8)'; ctx.fillRect((VW-w)>>1,170,w,11); pxc(toast,173,'#8affff'); }
+  if(toastT>0&&!gameover&&!paused&&!(S5&&(S5.intro>0||S5.lost>0))){ const w=textW(toast)+8; ctx.fillStyle='rgba(4,8,18,0.8)'; ctx.fillRect((VW-w)>>1,170,w,11); pxc(toast,173,toastStory?'#ffd8a8':'#8affff'); }
   if(!gameover&&!(Q8&&Q8.phase==='finale')) drawPauseBtn();
   if(S5) drawShoreOverlay(S5);
   if(M6&&!gameover) drawMountainOverlay(M6);
@@ -671,6 +678,32 @@ function drawLighting(cx,cy){
   ctx.restore();
 }
 function drawLevelBanner(bf=frame){ drawBanner(`LEVEL ${CUR.num}`,CUR.name,CUR.password?`PASSWORD  ${CUR.password}`:'',bf); }
+// the yellow arrow: over the target when it's on screen, at the edge pointing the way when it isn't
+function drawGuideArrow(wx,wy){
+  if((frame>>4)%4===3) return;
+  const sx=wx-camX, sy=wy-camY, bob=Math.abs(Math.sin(frame/8));
+  if(sx>=8&&sx<=VW-8&&sy>=26&&sy<=VH-12){
+    const ax=Math.round(sx), ay=Math.round(sy-bob*5);
+    for(let i=0;i<5;i++){ ctx.fillStyle='#000'; ctx.fillRect(ax-i-1,ay-i-1,i*2+3,1); }
+    for(let i=0;i<5;i++){ ctx.fillStyle=i<2?'#ffffff':'#ffe060'; ctx.fillRect(ax-i,ay-i,i*2+1,1); }
+    ctx.fillStyle='#000'; ctx.fillRect(ax-2,ay-11,5,7); ctx.fillStyle='#ffe060'; ctx.fillRect(ax-1,ay-10,3,6); return; }
+  const cx=VW/2, cy=VH/2+6, dx=sx-cx, dy=sy-cy, a=Math.atan2(dy,dx);
+  const k=Math.min((VW/2-8)/Math.max(1e-3,Math.abs(dx)),(VH/2-22)/Math.max(1e-3,Math.abs(dy)));
+  const ex=cx+dx*k-Math.cos(a)*bob*3, ey=cy+dy*k-Math.sin(a)*bob*3;
+  const tri=(r,col)=>{ ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(ex+Math.cos(a)*r,ey+Math.sin(a)*r);
+    ctx.lineTo(ex+Math.cos(a+2.4)*r,ey+Math.sin(a+2.4)*r); ctx.lineTo(ex+Math.cos(a-2.4)*r,ey+Math.sin(a-2.4)*r); ctx.closePath(); ctx.fill(); };
+  tri(8,'#000'); tri(6,'#ffe060');
+}
+// what the arrow points at, level by level
+function guideTarget(){
+  if(gameover||paused||Q8||H7||(T7&&LEVEL.chase)) return null;
+  if(E&&E.lever&&E.king&&E.king.hinted&&!E.lever.on) return {x:E.lever.x, y:E.lever.y-18};   // the palace: the lever the King can't resist
+  if(!unlocked) return null;
+  const ex=LEVEL.exit;
+  if(T7){ const d=uDist(ex.x,T7.view), on=Math.cos(d/TC*Math.PI*2)>0.2;                        // round the column
+    return {x:camX+(on?mx(ex.x,0):(d>0?VW+60:-60)), y:ex.y-24}; }
+  return {x:ex.x, y:ex.y-24};
+}
 // Level 7 is long: the chase and the court are checkpoints, and their passwords bring you straight back to them
 const STAGES={ chase:{name:'DOWN THE LEG', pw:'CHASE', hint:''},
                court:{name:'THE QUEEN\'S COURT', pw:'QUEEN', hint:''} };

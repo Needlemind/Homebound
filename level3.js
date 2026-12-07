@@ -240,10 +240,10 @@ function updateEnemies(E){
   // lever → chandelier → the King can't resist
   const L=E.lever, C=E.chand, K=E.king;
   if(!L) return;
-  if(!L.on&&ov(P.x,P.y,P.w,P.h,L.x-5,L.y-14,10,14)){ L.on=true; C.state='fall'; SND.sfx('lever'); showToast('THE CHANDELIER FALLS!',120); }
+  if(!L.on&&ov(P.x,P.y,P.w,P.h,L.x-5,L.y-14,10,14)){ L.on=true; C.state='fall'; SND.sfx('lever'); showToast('~THE CHANDELIER FALLS!',120); }
   if(C.state==='fall'){ C.vy=Math.min(C.vy+0.3,8); C.y+=C.vy;
     if(C.y+14>=C.floor){ C.y=C.floor-14; C.state='down'; SND.sfx('crash'); burst(C.x,C.floor-6,'#ffe08a',20); burst(C.x,C.floor-6,'#ffffff',10);
-      showToast('THE KING CANNOT RESIST SOMETHING SO SHINY',170); } }
+      showToast('~THE KING CANNOT RESIST SOMETHING SO SHINY',170); } }
   K.anim+=0.04; if(K.lunge>0) K.lunge--;
   if(K.state==='guard'){
     if(C.state==='down') K.state='walk';

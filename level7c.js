@@ -74,7 +74,7 @@ function kingPos(T){
 function chaseHold(T){
   if(!T.escaped) return false;
   const X=T.escaped; X.t++;
-  if(X.t===1){ SND.sfx('drop',0.6); showToast("HE'S GOT AWAY! AFTER HIM AGAIN",160); }
+  if(X.t===1){ SND.sfx('drop',0.6); showToast("~HE'S GOT AWAY! AFTER HIM AGAIN",160); }
   camX=P.x+P.w/2-VW/2;
   if(X.t>=110) reset();
   return true;

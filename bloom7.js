@@ -35,7 +35,7 @@ function drawLegBloom(T){
       rect(X-2,Y-2,5,5,BLOOM_PAL.deep); rect(X-1,Y-1,3,3,BLOOM_PAL.stem); rect(X-1,Y-1,1,1,BLOOM_PAL.hi);
       if(((frame>>3)+(b.seed*3|0))&1) rect(X+2,Y-3,1,1,BLOOM_PAL.spark); }
   }
-  if(!T.bloomTold){ for(const b of LEG_BLOOM){ if(Math.abs(b.y-(P.y+P.h))<70&&Math.cos(tAng(b.u))>0.4){ T.bloomTold=true; showToast('PINK TENDRILS... IT HAS GOT INSIDE THE GIANT',200); break; } } }
+  if(!T.bloomTold){ for(const b of LEG_BLOOM){ if(Math.abs(b.y-(P.y+P.h))<70&&Math.cos(tAng(b.u))>0.4){ T.bloomTold=true; showToast('~PINK TENDRILS... IT HAS GOT INSIDE THE GIANT',200); break; } } }
 }
 const _drawLegMachinery=drawLegMachinery;
 drawLegMachinery=function(T){ _drawLegMachinery(T); drawLegBloom(T); };

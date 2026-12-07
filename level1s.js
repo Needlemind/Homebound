@@ -17,11 +17,12 @@ function updateJungle(J){
       const tx=P.x+5, ty=P.y-26; J.jx+=(tx-J.jx)*0.35; J.jy+=(ty-J.jy)*0.35;
       if(P.grnd) J.swoop=0;                                                  // landed first: it hangs back again
       else if(J.swoop>8||Math.hypot(tx-J.jx,ty-J.jy)<6){ J.att=true; P.chute=true; P.chuteT=0; SND.sfx('chute');
-        showToast('A JELLY CATCHES YOU... AND STAYS WITH YOU',220); } }
+        showToast('~A JELLY CATCHES YOU... AND STAYS WITH YOU',220); } }
     else {                                                                    // drift after him, a little behind and above
       const tx=P.x+5-P.dir*34+Math.sin(frame*0.013)*14, ty=P.y-52+Math.sin(frame*0.021)*8;
       J.jx+=(tx-J.jx)*0.025; J.jy+=(ty-J.jy)*0.03; }
   }
+  if(frame===300) showToast(`COLLECT ${CUR.need} SCRAP TO REPAIR THE ${SHIP_PARTS[CUR.part].name}`,240);   // after the controls: the goal
   updateWatcher(J.watch);
   // the Bloom, glimpsed: it waits in the dark of the cave until he's close, then pulls back underground
   const B=J.bloom;

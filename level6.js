@@ -233,10 +233,10 @@ function updateMountain(S){
   S.ptop=Math.min(S.ptop,P.y+P.h);
   const gk=Math.max(0,Math.min(1,(2300-S.ptop)/(2300-330)));
   S.gk+=(gk-S.gk)*0.015; if(gk>=1&&S.gk>0.998) S.gk=1;
-  if(S.gk>0.3&&S.eye===0){ SND.sfx('rumble'); mtHint(S,'giant','THE GIANT IS CLIMBING WITH YOU',200); }
+  if(S.gk>0.3&&S.eye===0){ SND.sfx('rumble'); mtHint(S,'giant','~THE GIANT IS CLIMBING WITH YOU',200); }
   if(S.gk>0.3) S.eye=Math.min(1,S.eye+0.01);
-  if(!S.met&&P.grnd&&Math.abs(P.y+P.h-200)<1&&S.gk>=1){ S.met=true; S.blink=16; S.greet=150; SND.sfx('rumble'); showToast('THE GIANT LOOKS AT YOU FOR A LONG MOMENT...',140); }
-  if(S.greet>0&&--S.greet===0){ S.opening=true; SND.sfx('rumble'); showToast('THE GIANT OPENS ITS MOUTH',180); }   // a blink, a pause, then it lets him in
+  if(!S.met&&P.grnd&&Math.abs(P.y+P.h-200)<1&&S.gk>=1){ S.met=true; S.blink=16; S.greet=150; SND.sfx('rumble'); showToast('~THE GIANT LOOKS AT YOU FOR A LONG MOMENT...',140); }
+  if(S.greet>0&&--S.greet===0){ S.opening=true; SND.sfx('rumble'); showToast('~THE GIANT OPENS ITS MOUTH',180); }   // a blink, a pause, then it lets him in
   if(S.blink>0) S.blink--;
   // thin air: breathe at the warm vents
   const v=inVent(S);
@@ -244,7 +244,7 @@ function updateMountain(S){
   else if(P.y<THIN_Y){ mtHint(S,'air','THE AIR IS THIN. BREATHE AT THE WARM VENTS',200);
     S.breath-=(THIN_Y-P.y)/700/(16*60);
     if(S.breath<0.3&&frame%40===0) SND.sfx('o2');
-    if(S.breath<=0){ S.breath=0; S.out=1; SND.sfx('drop'); showToast('THE AIR IS TOO THIN... YOU PASS OUT',150); } }
+    if(S.breath<=0){ S.breath=0; S.out=1; SND.sfx('drop'); showToast('~THE AIR IS TOO THIN... YOU PASS OUT',150); } }
   else S.breath=Math.min(1,S.breath+0.004);
   if(S.opening&&S.open<1){ S.open=Math.min(1,S.open+1/90); if(frame%10===0) SND.sfx('step'); if(S.open>=1){ L.jaw.y=-9999; SND.sfx('crash'); } }
 }

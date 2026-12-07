@@ -194,7 +194,7 @@ function updateDeep(D){
   // the giant hand lets go
   if(t<INTRO_FREE){ const H=introHand(t); P.x=H.hx-5; P.y=H.hy-24; P.vx=0; P.vy=0; P.dir=1; P.grnd=false; return; }
   if(t===INTRO_FREE){ P.vy=0.3; SND.sfx('swim'); }
-  if(t===INTRO_FREE+40) showToast('IT LETS YOU GO. SOMETHING VAST IS WATCHING YOU',200);
+  if(t===INTRO_FREE+40) showToast('~IT LETS YOU GO. SOMETHING VAST IS WATCHING YOU',200);
   if(t>=90&&t<TORCH_OFF&&D.torch!==torchOn(t)){ SND.sfx('flick'); }
   D.torch=torchOn(t);
   if(t===TORCH_OFF+10) showToast('YOUR TORCH HAS DIED. FOLLOW THE GLOW',200);
@@ -204,7 +204,7 @@ function updateDeep(D){
     if(D.out===70){ Object.assign(P,{x:D.check.x,y:D.check.y,vx:0,vy:0});
       if(D.check.got) orbs.forEach((o,i)=>o.got=D.check.got[i]); else orbs.forEach(o=>o.got=false);
       unlocked=orbs.filter(o=>o.got).length>=CUR.need; D.o2=1; camX=Math.max(0,Math.min(WW-VW,P.x-VW/2)); camY=Math.max(0,Math.min(CAM_MAXY,P.y-VH*0.55)); }
-    if(D.out===80) showToast('YOU WAKE BY THE LAST AIR VENT',160);
+    if(D.out===80) showToast('~YOU WAKE BY THE LAST AIR VENT',160);
     if(D.out>=130) D.out=0;
     const r=stepTiles(P); P.x=r.x; P.y=r.y; P.vx=r.vx; P.vy=r.vy; P.grnd=r.grnd; P.on=r.on;
     return; }
@@ -263,7 +263,7 @@ function blockY(B){ if(B.state==='rise') return BLOCK.low-(BLOCK.low-BLOCK.top)*
 function updateBlock(D){
   const B=D.block, cx=P.x+5, cy=P.y+11;
   if(B.state==='wait'){ if(cx>600&&cx<655&&cy>270&&cy<345&&P.vx>=0){ B.state='rise'; B.t=0; SND.sfx('rumble'); SND.sfx('crash');
-      burst(BLOCK.x,326,'#16465a',14); burst(BLOCK.x,326,'#c8a040',6); showToast('NOT THAT WAY...',200); } return; }
+      burst(BLOCK.x,326,'#16465a',14); burst(BLOCK.x,326,'#c8a040',6); showToast('~NOT THAT WAY...',200); } return; }
   if(B.state==='gone') return;
   B.t++;
   if(B.state==='rise'&&B.t>=40){ B.state='hold'; B.t=0; SND.sfx('alarm'); }
