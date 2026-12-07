@@ -49,7 +49,7 @@ const TELE = (() => {
   const S = { started: false, mode: null, key: null, f0: 0, win: false, go: false, inv: 0, px: 0, py: 0, paused: false,
               hurts: 0, falls: 0, trail: [], vis: null, brKind: null, brT: 0, brSkip: false, introT: 0, introSkip: false };
   const r = n => Math.round(n);
-  function endTrail() { if (S.trail.length) { log('trail', { pts: S.trail.join(';') }); S.trail = []; } }
+  function endTrail() { if (S.trail.length) { log('trail', { lv: S.lvNo, st: S.key && S.key.split(':')[1], pts: S.trail.join(';') }); S.trail = []; } }   // tagged with its own level, even after he's left it
 
   function tick() {
     if (!on) return;
