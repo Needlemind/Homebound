@@ -192,12 +192,13 @@ function reset(){
   camX=Math.max(0,Math.min(WW-VW,SPAWN.x-VW/2)); camY=Math.max(0,Math.min(CAM_MAXY,SPAWN.y-VH*0.55));   // start framed on him
 }
 reset();
-function beginLevel(n){ paused=false; stageBan=null; SND.setSong(['jungle','city','palace','deep','shore','mountain','belly'][n]||'city'); loadLevel(n); vistaReset(); scoreAtStart=score; reset(); mode='play'; showToast(CUR.hint,240); }
+// reaching a level unlocks it (the level select offers every level up to the furthest one reached)
+function beginLevel(n){ saveBest(n); paused=false; stageBan=null; SND.setSong(['jungle','city','palace','deep','shore','mountain','belly'][n]||'city'); loadLevel(n); vistaReset(); scoreAtStart=score; reset(); mode='play'; showToast(CUR.hint,240); }
 function startAt(n){ partsFound=LEVELS.slice(0,n).map(L=>L.part); score=0; saveBest(n); if(n===0){ startIntro(); return; } beginLevel(n); }   // a new game opens with the crash
 function startGame(){ if(bestLevel()>0) openSelect(); else startAt(0); }
 // end screen: continue to the next level, or back to the title after the last one
 function advance(){
-  if(lv<LEVELS.length-1){ saveBest(lv); if(BRIDGES[lv]) startBridge(BRIDGES[lv],lv+1); else beginLevel(lv+1); }
+  if(lv<LEVELS.length-1){ saveBest(lv+1); if(BRIDGES[lv]) startBridge(BRIDGES[lv],lv+1); else beginLevel(lv+1); }
   else { mode='title'; titleT=0; SND.setSong('jungle'); }
 }
 
