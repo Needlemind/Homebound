@@ -19,6 +19,7 @@ On a phone, play in landscape with the on-screen controls.
 7. The Belly of the Beast: the descent, the heart, the chase, the Queen's court, and the flight home
 
 ## Files
+- `ARCHITECTURE.md`: how the code is put together (start here); `tests/`: automated checks
 - `index.html`: engine, input, title, HUD and the level list
 - `audio.js`: the music and sound effects, synthesised with Web Audio
 - `intro.js`: the opening scene, the Kestrel coming down

@@ -1,0 +1,10 @@
+const path=require('path'), fs=require('fs'); const OUT=path.join(__dirname,'out'); fs.mkdirSync(OUT,{recursive:true});
+const GAME='file://'+path.resolve(__dirname,'..','index.html');
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:960,height:600}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto(GAME+'?nolog');await p.waitForTimeout(800);
+await p.evaluate(()=>{ startAt(6); enterCourt(); for(let i=0;i<340;i++) update(); Q8.round=2; const q=Q8.queen; q.x=280; q.st='hurt'; q.t=30; P.x=160; for(let i=0;i<20;i++) update(); });
+await p.screenshot({path:path.join(OUT,'q_break1.png')});
+await p.evaluate(()=>{ for(let i=0;i<250;i++){ for(const k in K)K[k]=false; update(); draw(); } });
+await p.evaluate(()=>{toastT=0; draw();}); await p.screenshot({path:path.join(OUT,'q_break2.png')});
+console.log(errs, await p.evaluate(()=>[Q8.round,Q8.phase,Q8.mirrors[0].broken])); await b.close(); })();
