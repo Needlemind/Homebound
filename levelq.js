@@ -80,7 +80,7 @@ function courtHold(Q){
   if(Q.phase==='between'){ const t=++Q.pt; P.vx=0;
     if(q.st==='leap') qLeap(Q);
     if(t===30){ q.st='leap'; q.jump={t:0,x0:q.x,x1:452,up:true}; }
-    if(t===100) showToast(Q.round===2?'~THE MOON IS DOWN. DAWN IS COMING':'~THE SUN IS RISING',200);
+    if(t===100) showToast(Q.round===2?'~THE MOON IS DOWN. DAWN IS COMING':'~THE MIRROR IS SMASHED. AND THE SUN IS RISING',220);
     if(t>=200){ Q.phase='fight'; courtPlaces(Q); TL('quiet'); TL('ev','queen',{what:'round'});
       if(Q.round===2) qHint(Q,'r2','THE DAWN LIGHT IS ON THE MIRROR. WATCH THE KING',220);
       if(Q.round===3) qHint(Q,'r3','THE KING HAS YOUR HULL PLATE. IT SHINES LIKE THE SUN',240); }
@@ -130,7 +130,7 @@ function updateCourt(Q){
   // the mirrors: stand by one and press down to turn it
   const down=K['ArrowDown']||K['KeyS'];
   Q.eat=false;
-  for(const m of Q.mirrors){ const nearM=Math.abs(px5-m.x)<12&&P.grnd&&feet>=QGY-1;
+  for(const m of Q.mirrors){ if(m.broken) continue; const nearM=Math.abs(px5-m.x)<12&&P.grnd&&feet>=QGY-1;
     if(nearM){ Q.eat=true; const want=Q.queen.x>m.x?1:2; if(down&&!Q.downHeld&&m.s!==want){ m.s=want; SND.sfx('lever',1.2); TL('ev','queen',{what:'mirror'}); } } }
   // the hull plate, once it's yours: raise it to catch the sun
   if(Q.hasPlate){ Q.eat=true; if(Q.beamCool>0) Q.beamCool--; if(Q.beamT>0) Q.beamT--;
@@ -171,6 +171,7 @@ function updateCourt(Q){
   else if(q.st==='hurt'){ if(q.t===1){ Q.shake=30; SND.sfx('crash',0.8); SND.sfx('rumble',0.7); }
     if(q.t===24){ for(const i of Q.round===1?[0]:Q.round===2?[1]:[2,3]) Q.chains[i]=0; Q.shake=16; SND.sfx('lever',0.6); SND.sfx('crash',0.5);
       showToast(Q.round<3?'~HER THRASHING TEARS AWAY ONE OF THE PINK VINES!':'~THE LAST VINE TEARS AWAY! THE GIANT IS FREE!',200); }
+    if(Q.round===2&&q.t===44){ const m=Q.mirrors[0]; m.broken=1; m.s=0; Q.shake=12; SND.sfx('crash',0.7); SND.sfx('lever',0.5); burst(m.x,m.y,'#e8f0ff',12); burst(m.x,m.y,'#ffffff',8); }   // and her thrashing smashes the mirror
     if(q.t>=70){ if(Q.round<3){ Q.round++; Q.phase='between'; Q.pt=0; q.st='walk'; } else { Q.phase='grab'; Q.pt=0; } } }
   for(const w of q.waves){ w.x+=w.d*2.6; if(Math.abs(px5-w.x)<7&&feet>QGY-8) qHurtPlayer(Q,w.x,2.2,'wave'); }
   q.waves=q.waves.filter(w=>w.x>130&&w.x<440);
@@ -351,7 +352,17 @@ function drawCourtWorld(Q){
   if(src&&Q.phase!=='won'&&(Q.round!==1||qMoonCloud(Q)>0)){ const sx=Q.round===1?src.x-50:src.x-80, a=(0.16+0.04*Math.sin(frame*0.05))*(Q.round===1?qMoonCloud(Q):1), col=Q.round===1?'200,220,255':'255,190,140';
     for(let y=11;y<src.y;y++){ const f=(y-11)/(src.y-11), x=sx+(src.x-sx)*f, w=3+f*3; ctx.fillStyle=`rgba(${col},${a.toFixed(3)})`; ctx.fillRect(Math.round(x-w),y,Math.round(w*2),1); } }
   // the mirrors: polished shields on posts
-  for(let i=0;i<Q.mirrors.length;i++){ const m=Q.mirrors[i]; rect(m.x-1,m.y+6,3,QGY-m.y-6,'#3a2a1a'); rect(m.x-1,m.y+6,1,QGY-m.y-6,'#6a4a2a');
+  for(let i=0;i<Q.mirrors.length;i++){ const m=Q.mirrors[i];
+    if(m.broken){ if(m.broken<24) m.broken++; const f=Math.min(1,m.broken/24), a=f*f*1.5, SN=QGY-20, L=SN-m.y;   // smashed: the post snaps, the top falls, the shield lies cracked against the stump
+      rect(m.x-1,SN,3,QGY-SN,'#3a2a1a'); rect(m.x-1,SN,1,QGY-SN,'#6a4a2a'); rect(m.x-2,SN-1,1,2,'#6a4a2a'); rect(m.x+1,SN-2,1,2,'#3a2a1a');   // the jagged stump
+      const tx=m.x+Math.sin(a)*L, ty=SN-Math.cos(a)*L; if(f<1){ qSeg(m.x,SN,tx,ty,3,'#3a2a1a'); rect(Math.round(tx)-6,Math.round(ty)-1,12,3,'#8a94a8'); }
+      else { rect(m.x+4,QGY-3,26,2,'#3a2a1a'); rect(m.x+4,QGY-3,26,1,'#5a3a20');                                        // the broken top, lying in the dirt
+        for(let k=0;k<12;k++){ const yy=QGY-1-k, xx=m.x-8+Math.round(k*0.35); rect(xx,yy,10,1,k>8?'#c8d0e0':k>4?'#8a94a8':'#5a6478'); }   // the shield, leaning on the stump
+        rect(m.x-6,QGY-9,1,4,'#2a3040'); rect(m.x-5,QGY-6,2,1,'#2a3040'); rect(m.x-3,QGY-10,1,3,'#2a3040');               // its crack
+        for(const [dx,c] of [[-14,'#a8b8d8'],[-11,'#8a94a8'],[6,'#c8d0e0'],[9,'#8a94a8']]) rect(m.x+dx,QGY-1,2,1,c);
+        if((frame>>3)%7===0) rect(m.x-4,QGY-11,1,1,'#ffffff'); }
+      continue; }
+    rect(m.x-1,m.y+6,3,QGY-m.y-6,'#3a2a1a'); rect(m.x-1,m.y+6,1,QGY-m.y-6,'#6a4a2a');
     const lit=src===m, cols=lit?['#e8f0ff','#a8b8d8','#5a6888']:['#8a94a8','#5a6478','#2a3040'];
     if(m.s===0){ rect(m.x-6,m.y-1,12,3,cols[1]); rect(m.x-6,m.y-1,12,1,cols[0]); }                       // face up to the sky
     else { const d=m.s===1?1:-1; for(let k=-6;k<=6;k++){ rect(m.x+Math.round(k*0.5*d*-1),m.y+k,2,1,k<-3?cols[0]:cols[1]); } rect(m.x+d*2,m.y-6,1,12,cols[2]); }

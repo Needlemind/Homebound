@@ -98,7 +98,9 @@ const TELE = (() => {
     if (!jump && P.inv > 20 && S.inv === 0 && (S.by || frame >= S.supp)) { S.hurts++; log('hurt', { by: S.by || '?', x: r(P.x), y: r(P.y) }); }   // (not the grace he gets on being put back)
     S.inv = P.inv; S.by = null;
     // idle: half a minute with no buttons held, until he moves again
-    if (Object.keys(K).some(k => K[k])) { if (S.idle) { log('back', { secs: r((frame - S.idleAt) / 60) }); S.idle = false; } S.lastIn = frame; }
+    const watching = (typeof Q8 !== 'undefined' && Q8 && LEVEL === L7Q && Q8.phase !== 'fight') || (typeof VIS !== 'undefined' && VIS.cur);   // a scene playing, or a view being taken in: not idle
+    if (watching) { S.idle = false; S.lastIn = frame; }
+    else if (Object.keys(K).some(k => K[k])) { if (S.idle) { log('back', { secs: r((frame - S.idleAt) / 60) }); S.idle = false; } S.lastIn = frame; }
     else if (!S.idle && frame - S.lastIn > 1800) { S.idle = true; S.idleAt = S.lastIn; S.idleF += 1800; log('idle', { x: r(P.x), y: r(P.y) }); }
     else if (S.idle) S.idleF++;
     // the heart: which room he's in, and how long he spent in the last one
