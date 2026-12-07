@@ -214,7 +214,7 @@ document.addEventListener('keydown',e=>{
   if(S5&&S5.intro>0&&!e.repeat&&['Space','ArrowUp','KeyW','Enter'].includes(e.code)) S5.skipReq=true;
   if(e.code==='KeyQ'){ quitToTitle(); return; }
   if((e.code==='Escape'||e.code==='KeyP')&&!gameover&&!e.repeat){ openPause(); return; }
-  if(e.code==='KeyR'&&canReplay()) reset();
+  if(e.code==='KeyR'&&canReplay()&&!(Q8&&win)) reset();
   if((e.code==='Space'||e.code==='Enter')&&canReplay()&&win) advance();
   if(e.code==='KeyM'&&!e.repeat) showToast(SND.toggleMusic()?'MUSIC ON':'MUSIC OFF');
 });
@@ -552,7 +552,7 @@ function draw(){
   if(H7&&!gameover) drawHeartHUD(H7);
   if(Q8&&!gameover) drawCourtHUD(Q8);
   if(toastT>0&&!gameover&&!paused&&!(S5&&(S5.intro>0||S5.lost>0))){ const w=textW(toast)+8; ctx.fillStyle='rgba(4,8,18,0.8)'; ctx.fillRect((VW-w)>>1,170,w,11); pxc(toast,173,'#8affff'); }
-  if(!gameover) drawPauseBtn();
+  if(!gameover&&!(Q8&&Q8.phase==='finale')) drawPauseBtn();
   if(S5) drawShoreOverlay(S5);
   if(M6&&!gameover) drawMountainOverlay(M6);
   if(paused) drawPause(titleT);
@@ -564,6 +564,8 @@ function draw(){
     const t=frame-overAt-endDelay(), got=orbs.filter(o=>o.got).length;
     if(Q8) drawCourtEnd(t); else if(H7) drawHeartEnd(t); else if(T7&&LEVEL.chase) drawChaseEnd(t); else if(T7) drawTowerEnd(t); else drawShipScreen(partsFound,CUR.part,t);
     if(!LEVEL.chase&&!Q8) pxc(`SCRAP SALVAGED ${got}/${orbs.length}`,140,'#ffc060');
+    const fin=Q8&&win;                                                    // the very end: just THE END, then home to the title
+    if(fin){ if(t>60&&(blink>>4)&1) pxc(TOUCH?'TAP FOR TITLE':'FIRE FOR TITLE',174,'#6a7498'); if(t===600) advance(); return; }
     pxc(`SCORE ${score}`,150,'#ffffff');
     const last=lv===LEVELS.length-1;
     if(last&&t>30) pxc(LEVEL.abyss?'THROWN OUT LIKE A PEST... INTO THE DEEP':LEVEL.dawn?'OUT TOWARDS THE DAWN... TO BE CONTINUED':LEVEL.shore?'ALONG THE SHORE... TO BE CONTINUED':LEVEL.mountain?'INTO THE GIANT... TO BE CONTINUED':LEVEL.court?'BUT THE QUEEN IS STILL OUT THERE...':LEVEL.chase?'THE QUEEN IS WAITING... TO BE CONTINUED':LEVEL.heart?'BUT SOMETHING IS WATCHING... TO BE CONTINUED':LEVEL.tower?'INTO THE HEART... TO BE CONTINUED':'TO BE CONTINUED...',162,'#ff6ae0');

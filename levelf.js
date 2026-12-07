@@ -94,7 +94,7 @@ function qFinale(Q,F){
   if(F===672) SND.sfx('orb',1.3);
   if(F===780){ SND.sfx('rumble',0.8); SND.sfx('crash',0.4); }
   if(F===830) SND.sfx('chute',0.6);
-  if(F===1180){ gameover=true; win=true; overAt=frame; score+=5000; SND.sfx('win'); }
+  if(F===QF_END){ gameover=true; win=true; overAt=frame; score+=5000; }
 }
 // his walk across the summit: where he is, which way he faces, which frame
 function qfHero(F){
@@ -159,9 +159,24 @@ function drawFinale(Q){
     if(a>=1){ for(let k=0;k<120;k++){ const x=(k*97+31)%320, y=(k*61+13)%200; ctx.fillStyle=hash2(k,4)>0.8?'#ffffff':hash2(k,5)>0.5?'#8899cc':'#4a5478'; ctx.fillRect(x,y,1,1); }
       const k=(F-1020)/240, x=Math.round(40+k*260), y=Math.round(150-k*110); for(let j=1;j<20;j++){ ctx.fillStyle=j<4?'#ffe08a':'rgba(240,132,42,0.5)'; ctx.fillRect(x-j*2,y+j,1,1); }
       ctx.fillStyle='#ffffff'; ctx.fillRect(x,y,2,1); ctx.fillStyle='#8affff'; ctx.fillRect(x+1,y-1,1,1); }
-    if(F>=1040){ ctx.globalAlpha=qSpan(F,1040,1070); qBig('HOMEBOUND',70,'#8affff'); ctx.globalAlpha=1; }
-    if(F>=1100){ ctx.globalAlpha=qSpan(F,1100,1130); pxc('THE END',112,'#ffffff'); ctx.globalAlpha=1; } }
+    drawReturnCard(F); }
   if(F<40){ ctx.fillStyle=`rgba(0,0,0,${(1-F/40).toFixed(2)})`; ctx.fillRect(0,0,VW,VH); }
+}
+// ── The last card, the old way: thick white letters over space. Space goes to black; then the letters go too.
+// Then, on its own, THE END.
+const QF_END=1500;
+function thickText(text,y,sc,col){                                    // big pixel letters, a pixel heavier than the font
+  const w=textW(text)*sc+1, x0=Math.round((VW-w)/2);
+  ctx.save(); ctx.scale(sc,sc); for(const [dx,dy] of [[0,0],[1/sc,0],[0,1/sc],[1/sc,1/sc]]) px(text,x0/sc+dx,y/sc+dy,col); ctx.restore();
+}
+function drawReturnCard(F){
+  if(F<1060) return;
+  const sc=Math.min(4,Math.floor(300/Math.max(textW('THE SPACEMAN'),textW('WILL RETURN'))));
+  const black=qSpan(F,1200,1260);
+  if(black>0){ ctx.fillStyle=`rgba(0,0,0,${black.toFixed(2)})`; ctx.fillRect(0,0,VW,VH); }
+  const a=qSpan(F,1060,1090)*(1-qSpan(F,1300,1360));
+  if(a>0){ ctx.globalAlpha=a; thickText('THE SPACEMAN',100-6*sc-3,sc,'#ffffff'); thickText('WILL RETURN',100+3,sc,'#ffffff'); ctx.globalAlpha=1; }
+  if(F>=1400){ ctx.globalAlpha=qSpan(F,1400,1440); thickText('THE END',100-3*2,2,'#ffffff'); ctx.globalAlpha=1; }
 }
 // where the fuselage is: on the giant's palm, then set down on the ledge
 function qfHull(F){

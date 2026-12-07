@@ -490,6 +490,6 @@ function drawCourtHUD(Q){
 function drawCourtEnd(t){
   ctx.fillStyle='#02030a'; ctx.fillRect(0,0,VW,VH);
   for(let k=0;k<120;k++){ ctx.fillStyle=hash2(k,4)>0.8?'#ffffff':hash2(k,5)>0.5?'#8899cc':'#4a5478'; ctx.fillRect((k*97+31)%320,(k*61+13)%200,1,1); }
-  qBig('HOMEBOUND',70,'#8affff');
-  pxc('THE END',112,'#ffffff');
+  ctx.fillStyle='#000000'; ctx.fillRect(0,0,VW,VH);
+  thickText('THE END',100-3*2,2,'#ffffff');
 }
