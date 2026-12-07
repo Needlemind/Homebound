@@ -65,7 +65,7 @@ function drawTitle(t){
   // stranded spaceman drifting down under his canopy, behind the logo
   const cyc=(t*0.35)%300, hy=cyc-60, hx=268+Math.sin(t*0.02)*6;
   drawCanopy(hx+5+Math.sin(t*0.06)*1.5, hy-26, 26, 11, 6, {x:hx+5,y:hy-1});
-  ctx.drawImage(HERO.hangL, Math.round(hx)-8, Math.round(hy)-5);
+  ctx.drawImage(HERO.hangL, Math.round(hx)-8, Math.round(hy)-8);
 
   // raster bars
   const BARS=[['#ffffff','#ff90ff','#c040c0','#601070','#200830'],

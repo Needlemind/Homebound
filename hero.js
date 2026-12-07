@@ -10,7 +10,7 @@ const HERO_PAL = {
   q:'#262c3c', m:'#6a7890', n:'#b8c8d8',
   p:'#485266', P:'#7a86a0', l:'#5aff8a',
 };
-const HW = 26, HH = 28, BODY_X = 4, BODY_Y = 2, SOLE = 25;
+const HW = 26, HH = 31, BODY_X = 4, BODY_Y = 5, SOLE = 28;   // 3px of headroom: long-legged poses lift the body, and the helmet's crown used to be clipped off
 
 // glass bowl helmet (reflection arc upper-left, moonlit rim right) + suit & backpack
 const BODY = [

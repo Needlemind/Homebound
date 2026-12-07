@@ -30,7 +30,7 @@ function brCaption(text,t,a,b,y){
   if(t<a||t>=b) return; const k=Math.min(1,(t-a)/20,(b-t)/20), w=textW(text)+8;
   ctx.globalAlpha=k; ctx.fillStyle='rgba(4,6,14,0.75)'; ctx.fillRect((VW-w)>>1,y-3,w,11); pxc(text,y,'#ffd8a8'); ctx.globalAlpha=1;
 }
-const brHero=(f,x,y,dir)=>ctx.drawImage(HERO[f+(dir>0?'R':'L')],Math.round(x)-(dir>0?7:8),Math.round(y)-22-5);
+const brHero=(f,x,y,dir)=>ctx.drawImage(HERO[f+(dir>0?'R':'L')],Math.round(x)-(dir>0?7:8),Math.round(y)-22-8);
 
 // ── The palace ──
 const BR_PAL_LEN=440;

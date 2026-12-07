@@ -152,7 +152,7 @@ function drawFinale(Q){
   QF_ORDER.forEach((id,i)=>{ const land=430+i*24+30, d=F-land; if(d<0||d>=14) return; const b=SHIP_PARTS[id].box, cx=sx+(b[0]+b[2]/2)*QF.sc, cy=sy+(b[1]+b[3]/2)*QF.sc;
     for(let j=0;j<8;j++){ const a=j*Math.PI/4, r=3+d*1.1; rect(Math.round(cx+Math.cos(a)*r),Math.round(cy+Math.sin(a)*r),1,1,d<7?'#ffffff':'#ffc060'); } });
   // him
-  const h=qfHero(F); if(h){ const yy=QF.ledge+oy-22-(h.hop?2:0); ctx.drawImage(HERO[h.f+(h.dir>0?'R':'L')],Math.round(h.x)-(h.dir>0?7:8),Math.round(yy)-5); }
+  const h=qfHero(F); if(h){ const yy=QF.ledge+oy-22-(h.hop?2:0); ctx.drawImage(HERO[h.f+(h.dir>0?'R':'L')],Math.round(h.x)-(h.dir>0?7:8),Math.round(yy)-8); }
   // the giant's hands: carrying him up, bringing the fuselage, and at the last, waving
   qfHands(F,oy);
   // words
@@ -204,7 +204,7 @@ function qfHands(F,oy){
   // first trip: him, standing on the palm
   if(F<260){ const up=F<120?qfHandY(F,20,110):F<200?QF.ledge:QF.ledge+(F-200)*2.2, hx=150;
     ctx.save(); ctx.beginPath(); ctx.rect(0,0,VW,201+oy); ctx.clip(); drawHand(hx,Math.round(up)+oy,0.85,false); ctx.restore();
-    if(F<120){ ctx.drawImage(HERO['idleR'],hx-5-7,Math.round(up)+oy-22-5); } }
+    if(F<120){ ctx.drawImage(HERO['idleR'],hx-5-7,Math.round(up)+oy-22-8); } }
   // second trip: the fuselage, her throne, given back
   if(F>=250&&F<420){ const up=F<350?qfHandY(F,250,340):QF.ledge+(F-350)*2.2, hx=QF.sx+64;
     ctx.save(); ctx.beginPath(); ctx.rect(0,0,VW,201+oy); ctx.clip(); drawHand(hx,Math.round(up)+oy,0.85,false); ctx.restore(); }

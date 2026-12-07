@@ -176,7 +176,7 @@ function loadSave(){ return bestLevel()>0?{best:bestLevel()}:null; }
 let mode='title', titleT=0, overAt=0;
 const TOUCH=window.matchMedia&&matchMedia('(pointer: coarse)').matches;
 if(TOUCH) LEVELS[0].hint='USE THE PADS TO MOVE AND JUMP';
-const endDelay=()=>LEVEL.abyss?GRAB_END:LEVEL.dawn?250:50;
+const endDelay=()=>LEVEL.abyss?GRAB_END:LEVEL.dawn?250:(J1&&J1.late)?JELLY_LATE_END:50;
 const canReplay=()=>gameover&&frame-overAt>endDelay()+60;
 let partsFound=[], scoreAtStart=0;
 let nagAt=-999, unlocked=false;
@@ -379,7 +379,7 @@ function drawPlayer(){
   else if(!P.grnd) f=P.vy<0?'jump':'fall';
   else if(P.vx!==0) f='run'+P.anim;
   else f='idle';
-  ctx.drawImage(HERO[f+(P.dir>0?'R':'L')], Math.round(P.x)-(P.dir>0?7:8), Math.round(P.y)-5);
+  ctx.drawImage(HERO[f+(P.dir>0?'R':'L')], Math.round(P.x)-(P.dir>0?7:8), Math.round(P.y)-8);
 }
 
 function drawHUD(){
@@ -411,6 +411,7 @@ function update(){
   parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=0.1;p.life--;});
   if(grabbing()) updateGrab(frame-overAt);
   if(D) updateDeepWorld(D);
+  if(J1&&gameover&&win) jungleWin(J1,frame-overAt);   // the jelly comes to him at the end, if it never caught him
   if(gameover) return;
   if(S5&&shoreHold(S5)) return;
   if(M6&&mountainHold(M6)) return;
@@ -461,7 +462,7 @@ function update(){
   } else {
     P.apexY=Math.min(P.apexY,P.y);
     if(inWater) P.apexY=P.y;
-    if(!P.chute&&!(J1&&!J1.att)&&(!T7||LEVEL.chase)&&!H7&&!Q8&&P.vy>0&&P.y-P.apexY>(LEVEL.chase?44:CHUTE_FALL)){ P.chute=true; P.chuteT=0; SND.sfx('chute'); }
+    if(!P.chute&&!(J1&&!J1.att)&&(!T7||LEVEL.chase)&&!Q8&&P.vy>0&&P.y-P.apexY>(LEVEL.chase?44:CHUTE_FALL)){ P.chute=true; P.chuteT=0; SND.sfx('chute'); }
   }
   if(P.fold>0) P.fold--;
   if(P.y>WH+40){ Object.assign(P,{x:SPAWN.x,y:SPAWN.y,vx:0,vy:0,inv:90}); }
@@ -588,6 +589,7 @@ function draw(){
   if(H7&&!gameover) drawHeartHUD(H7);
   if(Q8&&!gameover) drawCourtHUD(Q8);
   if(toastT>0&&!gameover&&!paused&&!(S5&&(S5.intro>0||S5.lost>0))){ const w=textW(toast)+8; ctx.fillStyle='rgba(4,8,18,0.8)'; ctx.fillRect((VW-w)>>1,170,w,11); pxc(toast,173,toastStory?'#ffd8a8':'#8affff'); }
+  if(J1&&J1.late&&gameover) drawJellyCaption(frame-overAt);
   drawVistaOverlay();
   if(!gameover&&!(Q8&&Q8.phase==='finale')) drawPauseBtn();
   if(S5) drawShoreOverlay(S5);

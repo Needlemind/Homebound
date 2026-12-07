@@ -31,6 +31,23 @@ function updateJungle(J){
     if(B.seen&&d<96&&B.r===0){ B.r=0.001; SND.sfx('drop',0.5); }
     if(B.r>0){ B.r=Math.min(1,B.r+0.022); if(B.r>=1) B.gone=true; } }
 }
+// he reached the part without ever needing it: at the end it comes to him anyway, drifts down, and folds
+// itself onto his back. From here on it's his parachute.
+const JELLY_LATE_END=200;
+function jungleWin(J,t){
+  if(J.att&&!J.late) return;
+  if(!J.late) J.late={x0:J.jx, y0:J.jy};
+  const L=J.late, tx=P.x+5, ty=P.y-22;
+  if(t<70){ const k=t/70, e=k*k*(3-2*k); J.jx=L.x0+(tx-L.x0)*e+Math.sin(t*0.09)*6*(1-e); J.jy=L.y0+(ty-L.y0)*e; }
+  if(t===70){ J.att=true; P.fold=14; P.foldX=P.x; P.foldY=P.y; SND.sfx('chute',1.2); burst(P.x+5,P.y+4,'#7affe8',10); }
+  if(t>70&&t%3===0&&P.fold>0) P.fold--;
+  if(t===96) SND.sfx('orb',1.4);
+}
+function drawJellyCaption(t){
+  if(t<40||t>JELLY_LATE_END-8) return;
+  const a=Math.min(1,(t-40)/20,(JELLY_LATE_END-8-t)/16), s='THE JELLY SETTLES ON YOUR BACK. IT IS COMING TOO', w=textW(s)+8;
+  ctx.globalAlpha=a; ctx.fillStyle='rgba(4,8,18,0.8)'; ctx.fillRect((VW-w)>>1,170,w,11); pxc(s,173,'#ffd8a8'); ctx.globalAlpha=1;
+}
 function drawJungleWorld(J){
   // the jelly, until it becomes his parachute
   if(!J.att){ const x=Math.round(J.jx), y=Math.round(J.jy+Math.sin(frame*0.08)*1.5);
