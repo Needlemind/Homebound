@@ -164,7 +164,7 @@ function updateCourt(Q){
   else if(q.st==='dazzled'){ if(q.t>=R.dazzle){ q.st='walk'; q.immune=150; q.cool=40; qSay(k,'SHE SEES YOU NOW!',60); } }
   else if(q.st==='hurt'){ if(q.t===1){ Q.shake=30; SND.sfx('crash',0.8); SND.sfx('rumble',0.7); }
     if(q.t===24){ for(const i of Q.round===1?[0]:Q.round===2?[1]:[2,3]) Q.chains[i]=0; Q.shake=16; SND.sfx('lever',0.6); SND.sfx('crash',0.5);
-      showToast(Q.round<3?'HER THRASHING SNAPS ONE OF THE GIANT\'S CHAINS!':'THE LAST CHAINS SNAP! THE GIANT IS FREE!',200); }
+      showToast(Q.round<3?'HER THRASHING TEARS ONE OF THE BLOOM VINES THAT BIND THE GIANT!':'THE LAST OF THE BLOOM TEARS AWAY! THE GIANT IS FREE!',200); }
     if(q.t>=70){ if(Q.round<3){ Q.round++; Q.phase='between'; Q.pt=0; q.st='walk'; } else { Q.phase='grab'; Q.pt=0; } } }
   for(const w of q.waves){ w.x+=w.d*2.6; if(Math.abs(px5-w.x)<7&&feet>QGY-8) qHurtPlayer(Q,w.x,2.2); }
   q.waves=q.waves.filter(w=>w.x>130&&w.x<440);
@@ -227,7 +227,7 @@ function qWon(Q,t){
   const q=Q.queen, k=Q.king; SND.queenMood(3,Math.min(1,t/120));
   if(t===1){ q.st='down'; Q.shake=40; SND.sfx('crash',0.9); SND.sfx('rumble',0.8); showToast('THE QUEEN IS BEATEN!',200); qSay(k,'MY QUEEN! I... I SURRENDER!',120); k.st='bow'; }
   for(let i=0;i<4;i++) if(t===90+i*40){ Q.chains[i]=0; Q.shake=16; SND.sfx('crash',0.7); SND.sfx('lever',0.6); }
-  if(t===260){ showToast('THE CHAINS ARE BROKEN! THE GIANT IS FREE',260); SND.sfx('heart',0.6); }
+  if(t===260){ showToast('THE BLOOM LETS GO! THE GIANT IS FREE',260); SND.sfx('heart',0.6); }
   if(t===300&&!partsFound.includes(3)) partsFound.push(3);
   if(t===420){ gameover=true; win=true; overAt=frame; score+=5000; SND.sfx('win'); }
   camX+=(Math.max(0,Math.min(160,P.x-150))-camX)*0.05;
@@ -319,7 +319,7 @@ function drawCourtBackground(Q,cx){
   const tint=tod<0.5?[`rgba(20,30,80,${(0.3-tod*0.2).toFixed(2)})`]:[`rgba(${Math.round(120+(tod-0.5)*200)},${Math.round(60+(tod-0.5)*160)},60,${(0.12+(tod-0.5)*0.1).toFixed(2)})`];
   ctx.fillStyle=tint[0]; ctx.fillRect(0,0,VW,VH);
 }
-// chains from the giant's ankle: one to a stake behind it, one to a stake in front, two right across the court to her throne
+// the Bloom, roped round the giant's ankle (drawn in bloom7.js): one to a stake behind it, one to a stake in front, two right across the court to her throne
 const QCHAINS=[[[60,62],[20,QGY-2]],[[86,64],[178,QGY-2]],[[88,58],[446,90]],[[88,66],[440,130]]];
 function drawChain(x0,y0,x1,y1,sag,broken,t){
   const n=Math.ceil(Math.hypot(x1-x0,y1-y0)/4.5);
@@ -336,7 +336,6 @@ function drawCourtWorld(Q){
   const tod=Q.tod;
   ctx.fillStyle=tod<0.5?`rgba(10,16,50,${(0.32-tod*0.3).toFixed(2)})`:`rgba(255,160,80,${((tod-0.5)*0.12).toFixed(3)})`; ctx.fillRect(cx,0,VW,VH);
   for(let i=0;i<QCHAINS.length;i++){ const [[a,b],[c,d]]=QCHAINS[i]; drawChain(a,b,c,d,i>=2?18:6,!Q.chains[i],Q.snapT[i]); }
-  for(const [x,y] of [[20,QGY],[178,QGY]]){ rect(x-3,y-8,6,8,'#4a3016'); rect(x-2,y-8,4,1,'#97702e'); }      // the stakes
   // the light: the moon or the dawn coming down onto a mirror
   const src=Q.round===1?Q.mirrors[0]:Q.round===2?Q.mirrors[1]:null;
   if(src&&Q.phase!=='won'&&(Q.round!==1||qMoonCloud(Q)>0)){ const sx=Q.round===1?src.x-50:src.x-80, a=(0.16+0.04*Math.sin(frame*0.05))*(Q.round===1?qMoonCloud(Q):1), col=Q.round===1?'200,220,255':'255,190,140';
