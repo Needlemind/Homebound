@@ -235,7 +235,7 @@ function updateMountain(S){
   S.gk+=(gk-S.gk)*0.015; if(gk>=1&&S.gk>0.998) S.gk=1;
   if(S.gk>0.3&&S.eye===0){ SND.sfx('rumble'); mtHint(S,'giant','THE GIANT IS CLIMBING WITH YOU',200); }
   if(S.gk>0.3) S.eye=Math.min(1,S.eye+0.01);
-  if(!S.met&&P.grnd&&Math.abs(P.y+P.h-200)<1&&S.gk>=1){ S.met=true; S.blink=16; S.greet=70; SND.sfx('rumble'); }
+  if(!S.met&&P.grnd&&Math.abs(P.y+P.h-200)<1&&S.gk>=1){ S.met=true; S.blink=16; S.greet=150; SND.sfx('rumble'); showToast('THE GIANT LOOKS AT YOU FOR A LONG MOMENT...',140); }
   if(S.greet>0&&--S.greet===0){ S.opening=true; SND.sfx('rumble'); showToast('THE GIANT OPENS ITS MOUTH',180); }   // a blink, a pause, then it lets him in
   if(S.blink>0) S.blink--;
   // thin air: breathe at the warm vents

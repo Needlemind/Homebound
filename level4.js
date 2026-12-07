@@ -194,6 +194,7 @@ function updateDeep(D){
   // the giant hand lets go
   if(t<INTRO_FREE){ const H=introHand(t); P.x=H.hx-5; P.y=H.hy-24; P.vx=0; P.vy=0; P.dir=1; P.grnd=false; return; }
   if(t===INTRO_FREE){ P.vy=0.3; SND.sfx('swim'); }
+  if(t===INTRO_FREE+40) showToast('IT LETS YOU GO. SOMETHING VAST IS WATCHING YOU',200);
   if(t>=90&&t<TORCH_OFF&&D.torch!==torchOn(t)){ SND.sfx('flick'); }
   D.torch=torchOn(t);
   if(t===TORCH_OFF+10) showToast('YOUR TORCH HAS DIED. FOLLOW THE GLOW',200);
@@ -248,7 +249,7 @@ function updateDeep(D){
   let fill=0;
   if(headInAir()) fill=0.02;
   for(const v of D.vents) if(Math.abs(P.x+5-v.x)<10&&P.y+P.h>v.y-80&&P.y<v.y){ fill=0.014;
-    if(!v.used||D.check.vent!==v){ D.check={x:v.x-5,y:v.y-40,got:orbs.map(o=>o.got),vent:v}; v.used=true; }
+    if(!v.used||D.check.vent!==v){ D.check={x:v.x-5,y:v.y-40,got:orbs.map(o=>o.got),vent:v}; if(!v.used) D.eye.blink=12; v.used=true; }
     if(!D.ventHint){ D.ventHint=true; showToast('AN AIR VENT! BREATHE IN. YOUR PROGRESS IS SAVED',200); } }
   if(fill) D.o2=Math.min(1,D.o2+fill);
   else if(t>TORCH_OFF&&!gameover) D.o2-=1/(AIR_SECS*60);
