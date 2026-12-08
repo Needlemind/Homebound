@@ -5,6 +5,9 @@ since then the reusable engine has been separated from this game's content, and 
 sequel (see "The sequel"). It covers what each file does, how a frame runs and where a game plugs into
 it, what is still tangled, and how changes are tested and published.
 
+**Status: finished.** v1.0.6 is the final release. From here, only fixes for significant bugs that
+players report; new work goes into the sequel's repository.
+
 ## The shape of it
 
 - **No build step and no libraries.** `index.html` loads plain `<script>` files in a fixed order: the
