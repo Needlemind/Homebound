@@ -122,6 +122,24 @@ So, beyond separating engine from content, the refactor should leave room for th
 6. **Longer levels.** Terrain is painted into one offscreen canvas per level. Much longer levels can
    go over the size and memory limits of phone browsers, so terrain may need painting in chunks as
    the camera moves. Longer levels also need checkpoints within a level, not only between levels.
+7. **A connected world, not a list of levels.** The sequel is one water world the player moves through
+   with some freedom: **areas linked by doorways**, some locked until he has the power they need.
+   HOMEBOUND's `LEVELS` table and its fixed order (`advance()`, `BRIDGES`, the level-select screen)
+   become a world graph: areas, the doorways between them, and what each doorway needs.
+   The intended structure is **choice within an order**: several areas open at once, each region
+   gated by a power, and the big story moments played back at the Kestrel (the hub) between regions,
+   so the story still arrives in sequence.
+8. **Saving the state of the world.** Per area: doors opened, puzzles solved, pickups taken, sonar
+   buoys dropped, places charted. Plus the powers held (point 2) and where the jelly is and how it is.
+9. **A map drawn from the level data.** The map is the Kestrel's sonar: a **side-on cross-section**
+   of the ocean (surface at the top, trenches at the bottom), dithered green or amber with scanlines,
+   unexplored water as dark static, charted places resolving into outlines, a ping as it opens. It
+   should be **generated from each area's geometry** (`solids`, `plats`) at low resolution, not drawn
+   by hand, so it stays right as levels change. It needs to mark: doors not yet openable (with the
+   symbol of the power each needs), unsolved puzzles and missed pickups, the jelly, and currents.
+   Possible mechanics still being designed: sonar buoys the player drops to chart an area, and ocean
+   currents as fast travel between places already found. The jelly's condition may show on the map
+   as a colour or pulse, but must never hide information.
 
 ## Saving, passwords, checkpoints
 
