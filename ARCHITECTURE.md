@@ -1,9 +1,9 @@
 # How HOMEBOUND is built
 
 A handover note for whoever works on the code next. It was first written as the game reached v1.0.5;
-since then the reusable engine has been separated from this game's content, so a sequel can be built
-on the engine. It covers what each file does, how a frame runs and where a game plugs into it, what is
-ready for the sequel and what is still to do, and how changes are tested and published.
+since then the reusable engine has been separated from this game's content, and copied to start the
+sequel (see "The sequel"). It covers what each file does, how a frame runs and where a game plugs into
+it, what is still tangled, and how changes are tested and published.
 
 ## The shape of it
 
@@ -145,83 +145,20 @@ The v1.0.5 loop checked for particular levels all over `update()` and `draw()`. 
 - **`game/audio.js`** is the synthesiser (engine) and all the songs, sound effects and ambiences (game)
   in one closure. Splitting it means giving the songs a shared object to reach the synth through
   (`play`, `panner`, the sample bank, the buses) instead of closure variables. It was left whole on
-  purpose: none of the tests can hear the result, so a split couldn't be proved safe. Do it when the
-  sequel's first song is written, and listen to every song before and after.
+  purpose: none of the tests can hear the result, so a split couldn't be proved safe. HOMEBOUND doesn't
+  need it split; the sequel will split its own copy.
 - **Inside the game**, files still use each other's globals freely (`hurtPlayer` from Level 3 in later
   levels, `T7` and `S5` in `GAME.goal`, the play log's stage names). That's the game's business and
-  doesn't affect the engine, but the sequel shouldn't copy `game/`: start a new folder and borrow pieces.
+  doesn't affect the engine.
 - **Scrap and score**: the engine still keeps `orbs`, `score`, `unlocked` and `nagAt`, because every
   level file uses them. Picking things up, and what they're for, is the game's (`GAME.goal`).
 
-## What the engine must allow for: the sequel
+## The sequel
 
-The owner's brief for the sequel, as far as it affects the engine (the story is still being written):
-
-> The same spaceman and the same Amiga look. The story is about his relationship with the jellyfish.
-> He lands on purpose on a water world, because the jelly is sick, and sets out to save it. Along the
-> way he gains new powers, among them glowing tendrils on his arms, breathing underwater, opening
-> alien doors, perhaps wings, and more not yet decided. Levels are longer and built mostly from logic
-> puzzles, with a few dexterity and speed challenges. New aliens, a different tone, the same
-> sensibilities.
-
-So, beyond separating engine from content, the refactor should leave room for these:
-
-1. **Abilities as plug-ins.** The parachute is the only ability today, and it's wired straight into
-   `step()`, the jump handling, `drawPlayer`/`drawChute` and the jelly code. Give abilities one shape,
-   for example `{ id, has(), onInput, onStep (may change velocity, gravity, collisions), draw, drawHUD,
-   save }`, and have the player code ask each ability in turn. Rebuild the parachute on that shape as
-   the proof. A new power (tendrils, underwater breathing, door-opening, wings) should then be a new
-   file, not an edit to the core.
-2. **Abilities gained over time and saved.** The save currently holds the furthest level and the
-   Level 7 checkpoints. The sequel needs the set of powers held, and probably per-level puzzle state.
-3. **Water as a first-class part of the engine.** Today water is a special case: the flooded streets
-   of Level 2, the swimming and air meter of Level 4 (`level4.js`), the tide of Level 5. On a water
-   world, swimming, currents, depth, air and the surface line belong in the core physics, set per area
-   rather than per level. Underwater breathing then becomes an ability that switches the air meter off.
-4. **Reusable puzzle pieces.** HOMEBOUND already has the parts, each built by hand for one place:
-   levers (Level 5), the turning mirror (court), prisms and light beams (heart), doors that open
-   (foot), switches. A small common kit (things that can be used, things that change state, things
-   that react to state, beams that can be redirected) will make puzzle-heavy levels much cheaper.
-   Alien doors that only some powers open fit the same kit.
-5. **The jellyfish as a character.** Today the jelly exists in pieces (`J1` in Level 1, the parachute
-   flags on `P`). In the sequel it's the heart of the story: it needs its own state, moods, animation
-   and colour (the brief has it changing colour rapidly when sick), and the means to follow, react and
-   be cared for.
-6. **Longer levels.** Terrain is painted into one offscreen canvas per level. Much longer levels can
-   go over the size and memory limits of phone browsers, so terrain may need painting in chunks as
-   the camera moves. Longer levels also need checkpoints within a level, not only between levels.
-7. **A connected world, not a list of levels.** The sequel is one water world the player moves through
-   with some freedom: **areas linked by doorways**, some locked until he has the power they need.
-   HOMEBOUND's `LEVELS` table and its fixed order (`advance()`, `BRIDGES`, the level-select screen)
-   become a world graph: areas, the doorways between them, and what each doorway needs.
-   The intended structure is **choice within an order**: several areas open at once, each region
-   gated by a power, and the big story moments played back at the Kestrel (the hub) between regions,
-   so the story still arrives in sequence.
-8. **Saving the state of the world.** Per area: doors opened, puzzles solved, pickups taken, sonar
-   buoys dropped, places charted. Plus the powers held (point 2) and where the jelly is and how it is.
-9. **A map drawn from the level data.** The map is the Kestrel's sonar: a **side-on cross-section**
-   of the ocean (surface at the top, trenches at the bottom), dithered green or amber with scanlines,
-   unexplored water as dark static, charted places resolving into outlines, a ping as it opens. It
-   should be **generated from each area's geometry** (`solids`, `plats`) at low resolution, not drawn
-   by hand, so it stays right as levels change. It needs to mark: doors not yet openable (with the
-   symbol of the power each needs), unsolved puzzles and missed pickups, the jelly, and currents.
-   Possible mechanics still being designed: sonar buoys the player drops to chart an area, and ocean
-   currents as fast travel between places already found. The jelly's condition may show on the map
-   as a colour or pulse, but must never hide information.
-
-### Where each of these stands after the separation
-
-| | Status |
-|---|---|
-| 1. Abilities as plug-ins | **Done.** `engine/abilities.js`; the parachute rebuilt on it (`game/parachute.js`) |
-| 2. Abilities gained and saved | **Ready to use.** `gainPower(id)`, `hasPower(id)` in `engine/save.js`, kept under `<id>-progress`. HOMEBOUND doesn't use them (its parachute comes from the story each run) |
-| 3. Water first-class | **Started.** Wading, the surface, splashes and water drawing are in the engine for any level with `L.water`. Full swimming, air and currents are still Level 4's own (`updateDeep`, used as that level's `move()` hook): lift them into `engine/player.js` and make them per area |
-| 4. Puzzle kit | **Not started.** Levers, mirror, prisms, doors are still each level's own. The behaviour hooks give a kit a place to run (`update`, `drawWorld`, `downTaken`) |
-| 5. The jelly as a character | **Not started.** The parachute's state is on `P`; Level 1's jelly is `J1`. A sequel jelly would be its own object, updated and drawn from the area behaviours, with the parachute (if any) as one of its abilities |
-| 6. Longer levels | **Not started.** Terrain is still one canvas per level. Behaviours can already replace terrain drawing (`drawTerrain`, as the belly does), which is where chunked painting would go. In-level checkpoints: `restart()` shows the pattern |
-| 7. A connected world | **Not started.** `LEVELS` is still a list and `advance()` goes to the next. The pieces a world graph needs are now in data (`bridge`, `song`, `vistas` per entry), so doorways can be added the same way |
-| 8. Saving the world's state | **Ready to use.** `areaState(id)` gives each area `doors`, `solved`, `taken`, `charted`, `marks`; `saveProgress()` writes it |
-| 9. The sonar map | **Not started.** Level geometry (`solids`, `plats`) is plain data, ready to be drawn small |
+HOMEBOUND 2 lives in its own repository, `needlemind/homebound2` (private). It began with a copy of this
+engine at v1.0.6 (commit `183eb24`), along with the sequel's brief and the status of each part of it.
+**The two games don't share code**, so this engine only has to keep HOMEBOUND playing, and the sequel's
+engine can change freely. A bug fixed in one may need fixing in the other: check the same file there.
 
 ## Saving, passwords, checkpoints
 
