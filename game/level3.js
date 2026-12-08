@@ -3,7 +3,7 @@
 // → servants' tunnels → the throne room, where the King Hoarder sits on the reactor core.
 const L3 = LEVEL = newLevel(1440, 1280, {x:1330, y:1270});
 L3.spawn = {x:206, y:4};                        // in through the broken dome: he floats down from the roof
-L3.water = 1230; L3.waterX = [1200, 1424]; L3.abyss = true; L3.indoor = true; L3.lights = []; L3.ambient = 0.2; L3.darkScale = 0.75; L3.glowMul = 1.4;   // the floor gives way to the deep
+L3.water = 1230; L3.waterX = [1200, 1424]; L3.abyss = true; L3.waterBubbles = true; L3.indoor = true; L3.lights = []; L3.ambient = 0.2; L3.darkScale = 0.75; L3.glowMul = 1.4;   // the floor gives way to the deep
 {
   const S=(x,y,w,h)=>L3.solids.push({x,y,w,h,t:'g'});
   const Pl=(x,y,w)=>L3.plats.push({x,y,w,h:6,t:'p'});

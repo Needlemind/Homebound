@@ -1,33 +1,4 @@
-// Pre-rendered parallax backdrop: fine pixel detail with ordered dithering.
-const BAYER = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+0.5)/16);
-const bay = (x,y)=>BAYER[(y&3)*4+(x&3)];
-
-function rng(seed){ return ()=>{ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
-function hex(h){ return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]; }
-
-class Pix {
-  constructor(w,h){ this.w=w; this.h=h; this.cv=document.createElement('canvas'); this.cv.width=w; this.cv.height=h;
-    this.g=this.cv.getContext('2d'); this.img=this.g.createImageData(w,h); this.d=new Uint32Array(this.img.data.buffer); }
-  set(x,y,c){ x=Math.round(x); y=Math.round(y); if(x<0||y<0||x>=this.w||y>=this.h) return;
-    const [r,g,b]=typeof c==='string'?hex(c):c; this.d[y*this.w+x]=(255<<24)|(b<<16)|(g<<8)|r; }
-  // tiling set: wraps horizontally so strips repeat seamlessly
-  wset(x,y,c){ x=Math.round(x); this.set(((x%this.w)+this.w)%this.w,y,c); }
-  get(x,y){ return this.d[y*this.w+x]>>>24; }
-  done(){ this.g.putImageData(this.img,0,0); return this.cv; }
-}
-
-// periodic value noise along x (period P), free along y
-function noise2(seed,P){
-  const r=rng(seed), G=new Float32Array(P*64); for(let i=0;i<G.length;i++) G[i]=r();
-  const s=t=>t*t*(3-2*t);
-  return (x,y)=>{ const xi=Math.floor(x), yi=Math.floor(y), xf=s(x-xi), yf=s(y-yi);
-    const a=(i,j)=>G[(((j%64)+64)%64)*P+(((i%P)+P)%P)];
-    const top=a(xi,yi)+(a(xi+1,yi)-a(xi,yi))*xf, bot=a(xi,yi+1)+(a(xi+1,yi+1)-a(xi,yi+1))*xf;
-    return top+(bot-top)*yf; };
-}
-
-// dithered pick between palette ramp by t in [0,1]
-function ramp(pal,t,x,y){ const v=Math.max(0,Math.min(0.9999,t))*(pal.length-1); const i=Math.floor(v); return pal[Math.min(pal.length-1, i+(v-i>bay(x,y)?1:0))]; }
+// Pre-rendered parallax backdrop: fine pixel detail with ordered dithering (the helpers are in engine/paint.js).
 
 // ── Sky: smooth dithered copper gradient + nebula ──
 function buildSky(){
@@ -311,4 +282,20 @@ function drawVista(ctx,V,camX,camY,baseY,v){
   // glints of moonlight drifting on the water
   for(let k=0;k<14;k++){ const yy=hY+3+((k*37)%40), xx=((k*71+Math.floor(frame*0.15*(1+(k&3))))%340)-10;
     if(((frame>>3)+k)%5<3){ ctx.fillStyle=k&1?'#6a8ad8':'#a8c4ff'; ctx.fillRect(xx,yy,2+(k&1),1); } }
+}
+
+// ── Sky objects (moon + stars), used by drawBackground ──
+function drawSkyObjects(){
+  const mx=((260-camX*0.06)%VW+VW)%VW|0, my=22+Math.round((CAM_MAXY-camY)*0.03);
+  for(let dy=-9;dy<=9;dy++){const dx=Math.sqrt(81-dy*dy)|0;ctx.fillStyle=dy<-5?'#b0c8dd':'#d0eaf8';ctx.fillRect(mx-dx,my+dy,dx*2,1);}
+  ctx.fillStyle='#8aaabb';ctx.fillRect(mx-4,my-4,6,4);ctx.fillRect(mx+2,my+4,5,4);
+  for(let rx=-16;rx<=16;rx++){const ry=Math.round(4*Math.sqrt(1-rx*rx/256));if(Math.abs(rx)>9){ctx.fillStyle='rgba(180,220,240,0.22)';ctx.fillRect(mx+rx,my-ry,1,ry*2);}}
+  [[14,8],[43,13],[79,5],[120,16],[165,9],[201,20],[238,10],[289,6],
+   [29,32],[68,26],[109,36],[154,29],[194,42],[234,22],[274,31],
+   [9,52],[54,46],[89,56],[139,49],[179,59],[219,46],[264,53],[304,43]
+  ].forEach(([sx,sy])=>{
+    const scrx=((sx-camX*0.08)%VW+VW)%VW|0;
+    ctx.fillStyle=Math.sin(frame*0.07+sx*0.3+sy*0.7)>0.4?'#ffffff':'#8899cc';
+    ctx.fillRect(scrx,sy,1,1);
+  });
 }

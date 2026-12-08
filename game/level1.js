@@ -1,14 +1,5 @@
-// play log hook: TL('hit','hoarder'), TL('reset','pit'), TL('ev','queen',{...}). Does nothing if the log is off or missing.
-const TL=(f,...a)=>{ try{ if(typeof TELE!=='undefined'&&TELE[f]) TELE[f](...a); }catch(e){} };
-// Level geometry + pre-rendered terrain art.
-// WW/WH/LEVEL always describe the level being played; loadLevel() in the main script swaps them.
-let WW = 2400, WH = 480, LEVEL;
-const newLevel=(w,h,exit)=>({w,h,solids:[],plats:[],walls:[],orbs:[],exit});
+// ═══ Level 1: the jungle. Its layout, and the jungle terrain painter ═══
 const L1 = LEVEL = newLevel(2400,480,{x:2336,y:400});
-const solid=(x,y,w,h)=>LEVEL.solids.push({x,y,w,h,t:'g'});
-const plat =(x,y,w)=>LEVEL.plats.push({x,y,w,h:6,t:'p'});
-const wall =(x,y,w,h)=>LEVEL.walls.push({x,y,w,h});
-const orbRow=(x,top,n,step)=>{ for(let i=0;i<n;i+=2) LEVEL.orbs.push({x:x+i*step, y:top-11}); };
 
 // ── 1. Jungle floor + raised shelf ──
 solid(0,440,520,40);
@@ -57,7 +48,6 @@ LEVEL.colliders=[...LEVEL.solids, ...LEVEL.plats];
 L1.spawn={x:30,y:418};
 
 // ── Terrain renderer ─────────────────────────
-function hash2(a,b){ let h=Math.imul(a|0,374761393)+Math.imul(b|0,668265263)|0; h=Math.imul(h^(h>>>13),1274126177); return ((h^(h>>>16))>>>0)/4294967296; }
 
 const T_GR=['#0e3a1c','#145224','#1a6a2e','#228a3a','#2ea848'];
 const T_SOIL=['#120a16','#1a1020','#24162a','#30203a'];

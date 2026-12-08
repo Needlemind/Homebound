@@ -4,25 +4,13 @@
 // going through his head. Moving at any time lets the world come back. Each spot glints faintly until it's
 // been seen; the first one you come near tells you what to do.
 
-const VISTAS={
-  0:[{x:1890, y:170, face:1, look:[60,-10], lines:[
-      'THREE YEARS ALONE ON THE RIG. NOT ONE OTHER VOICE',
-      'AND THERE, OVER THE WATER... A CITY. LIGHTS']}],
-  1:[{x:846, y:176, face:1, look:[50,-14], lines:[
-      'ONE SIGN STILL BURNING. NOBODY LEFT TO READ IT',
-      'WHOEVER LIVED HERE LEFT A LONG TIME AGO']}],
-  2:[{x:605, y:160, face:1, look:[40,-16], lines:[
-      'A THRONE ROOM. THE KINGS WHO SAT HERE ARE LONG GONE',
-      'ONLY THE CRABS KEEP COURT NOW']}],
-  5:[{x:233, y:296, face:-1, look:[-70,30], lines:[
-      'SNOW, AND CLOUD, AND THE WHOLE WORLD FAR BELOW',
-      'AND SOMEWHERE UP THERE, A LONG WAY UP... HOME']}],
-};
+// A level lists its spots in its LEVELS entry: vistas:[{x, y (the ground he stands on), face (1 right, -1 left),
+// look:[dx,dy] (how far the camera drifts), lines:[…what he thinks…]}].
 const VIS={lv:-1, spots:[], cur:null, still:0, t:0, k:0, cx:0, cy:0, hinted:false, duck:0};
 
 function vistaReset(){
   VIS.lv=lv; VIS.cur=null; VIS.still=0; VIS.t=0; VIS.k=0; VIS.cx=0; VIS.cy=0;
-  VIS.spots=(VISTAS[lv]||[]).map(s=>({...s, seen:false}));
+  VIS.spots=((CUR&&CUR.vistas)||[]).map(s=>({...s, seen:false}));
 }
 
 const visMoveKey=()=>K['ArrowLeft']||K['ArrowRight']||K['KeyA']||K['KeyD']||K['Space']||K['ArrowUp']||K['KeyW']||K['ArrowDown']||K['KeyS'];
@@ -44,7 +32,7 @@ function updateVistas(){
     else VIS.still=0;
     // the first one he comes near: say what to do
     if(!VIS.hinted&&toastT<=0){ const n=VIS.spots.find(q=>!q.seen&&Math.abs(P.x+P.w/2-q.x)<46&&Math.abs(P.y+P.h-q.y)<30);
-      if(n){ VIS.hinted=true; showToast('A GOOD VIEW. STAND STILL A MOMENT TO TAKE IT IN',220); } }
+      if(n){ VIS.hinted=true; showToast(GAME.vistaHint||'A GOOD VIEW. STAND STILL A MOMENT TO TAKE IT IN',220); } }
   }
   const e=VIS.k*VIS.k*(3-2*VIS.k), L=VIS.cur?VIS.cur.look:[0,0];
   VIS.cx=L[0]*e; VIS.cy=L[1]*e;

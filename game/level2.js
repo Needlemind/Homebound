@@ -243,3 +243,36 @@ function drawSign(Lt,on){
     if(pulse){ ctx.fillStyle=core; ctx.fillRect(s.x+7,s.y+5,2,2); }
   }
 }
+
+// ── The city's darkness (Levels 2 and 3): neon, the helmet lamp and head torch, the sentinels' beams, marker lights ──
+function drawLighting(cx,cy){
+  if(!LEVEL.indoor) drawRain(ctx);
+  const g=LIGHT_SCRATCH.getContext('2d');
+  const vh=Math.min(VH,WH-cy);
+  g.globalCompositeOperation='copy'; g.drawImage(CUR.dark,cx,cy,VW,vh,0,0,VW,vh);
+  if(vh<VH){ g.globalCompositeOperation='source-over'; g.fillStyle='rgba(1,2,6,0.75)'; g.fillRect(0,vh,VW,VH-vh); }
+  g.globalCompositeOperation='destination-out';
+  g.drawImage(LAMP,Math.round(P.x+5-cx-38+P.dir*4),Math.round(P.y+6-cy-38));
+  const beam=torchBeam(cx,cy);
+  g.fillStyle=beam.cut; g.fill(beam.path);
+  if(E) sentinelBeams(E,cx,cy,g);
+  g.globalCompositeOperation='source-over';
+  ctx.drawImage(LIGHT_SCRATCH,0,0);
+  ctx.globalCompositeOperation='lighter'; ctx.fillStyle=beam.tint; ctx.fill(beam.path); ctx.globalCompositeOperation='source-over';
+  if(E) sentinelTint(E);
+  ctx.globalCompositeOperation='lighter'; ctx.drawImage(CUR.glow,cx,cy,VW,vh,0,0,VW,vh); ctx.globalCompositeOperation='source-over';
+  ctx.save(); ctx.translate(-cx,-cy);
+  for(const Lt of LEVEL.lights){ const s=Lt.sign; if(!s||s.x+s.w<cx-4||s.x>cx+VW+4||s.y+s.h<cy-4||s.y>cy+VH+4) continue;
+    const on=!(s.flicker&&(frame%240)<20&&((frame>>1)%3===0)); if(s.kind==='algae') drawAlgae(s,on); else drawSign(Lt,on); }
+  // fire-escape marker lights: every platform end shows a small amber lamp, so you never jump blind
+  for(const q of LEVEL.plats){ if(q.x+q.w<cx-2||q.x>cx+VW+2||q.y<cy-4||q.y>cy+VH+4) continue;
+    const on=((frame+q.x)>>5)%8!==0;
+    for(const mx of [q.x+1,q.x+q.w-2]){ ctx.fillStyle=on?'#ffb040':'#7a4a18'; ctx.fillRect(mx,q.y-1,1,1);
+      if(on){ ctx.fillStyle='rgba(255,176,64,0.35)'; ctx.fillRect(mx-1,q.y-2,3,3); } } }
+  // scrap in the dark gives itself away with an occasional glint
+  for(const o of orbs){ if(o.got) continue; const ph=(frame+o.x*13)%170; if(ph>8) continue;
+    const gx=o.x+3, gy=o.y+3, k=ph<4?ph:8-ph;
+    ctx.fillStyle='#ffffff'; ctx.fillRect(gx,gy,1,1);
+    ctx.fillStyle='#ffe0a0'; for(let i=1;i<=k;i++){ ctx.fillRect(gx-i,gy,1,1); ctx.fillRect(gx+i,gy,1,1); ctx.fillRect(gx,gy-i,1,1); ctx.fillRect(gx,gy+i,1,1); } }
+  ctx.restore();
+}

@@ -8,6 +8,9 @@
 let INT=null;
 const I_END=660, I_C=190;          // I_C: frames in the cockpit before the story outside begins
 function startIntro(){ INT={t:0, out:0, skip:false, smoke:[]}; mode='intro'; SND.setSong('intro'); SND.introMood(0); }
+MODES.intro={ update:()=>updateIntro(), draw:()=>drawIntro(),          // a full-screen mode of its own; Fire or a tap skips it
+  key(e){ if(!e.repeat&&['Space','Enter','Escape','ArrowUp','KeyW'].includes(e.code)) INT.skip=true; },
+  tap(){ if(INT) INT.skip=true; } };
 
 // where each part goes: its level, the part's id, where it lands, when it breaks away
 const I_PARTS=[

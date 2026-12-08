@@ -6,35 +6,10 @@
 // After the jungle: the storm. He gets in out of the rain, and in the dark his helmet lamp comes on: told in
 // sound and lamplight rather than a view. A drowned lobby, a mural of the city as it was, a stairwell up to the roof.
 
-let BR=null;
-const BRIDGES={ 0:'city', 1:'palace', 4:'mountain' };       // after level index n
-function startBridge(kind,next){ BR={kind, next, t:0, out:0, skip:false}; mode='bridge'; }
-function updateBridge(){
-  const B=BR; if(!B) return;
-  if(B.skip&&!B.out&&B.t>20) B.out=1;
-  if(B.out){ if(++B.out>20){ const n=B.next; BR=null; beginLevel(n); } return; }
-  B.t++;
-  const len=brLen(B.kind);
-  if(B.kind==='city') cityBridgeSound(B.t);
-  if(B.kind==='palace'){ if(B.t===290) SND.sfx('jump',0.9); if(B.t===300) SND.setSong('palace'); }
-  if(B.kind==='mountain'){ if(B.t===1) SND.setSong('mountain'); if(B.t===330) SND.sfx('rumble',0.4); }
-  if(B.t>=len){ const n=B.next; BR=null; beginLevel(n); }
-}
-function drawBridge(){
-  const B=BR; if(!B) return;
-  if(B.kind==='palace') drawPalaceBridge(B.t); else if(B.kind==='city') drawCityBridge(B.t); else drawMountainBridge(B.t);
-  const len=brLen(B.kind);
-  const fade=Math.max(B.t<30?1-B.t/30:0, B.t>len-30?(B.t-(len-30))/30:0, B.out?B.out/20:0);
-  if(fade>0){ ctx.fillStyle=`rgba(0,0,0,${Math.min(1,fade).toFixed(2)})`; ctx.fillRect(0,0,VW,VH); }
-  if(B.t>40&&!B.out&&(frame>>5)&1){ const s=TOUCH?'TAP TO SKIP':'FIRE TO SKIP'; px(s,VW-textW(s)-4,4,'#4a5478'); }
-}
-// a caption in the story's warm colour, fading in and out
 function brCaption(text,t,a,b,y){
   if(t<a||t>=b) return; const k=Math.min(1,(t-a)/20,(b-t)/20), w=textW(text)+8;
   ctx.globalAlpha=k; ctx.fillStyle='rgba(4,6,14,0.75)'; ctx.fillRect((VW-w)>>1,y-3,w,11); pxc(text,y,'#ffd8a8'); ctx.globalAlpha=1;
 }
-const brLen=k=>k==='palace'?BR_PAL_LEN:k==='city'?BR_CITY_LEN:BR_MT_LEN;
-const brRain=B=>B.kind==='palace'?[0.6,false]:B.kind==='city'?cityRain(B.t):[0,false];
 const brHero=(f,x,y,dir)=>ctx.drawImage(HERO[f+(dir>0?'R':'L')],Math.round(x)-(dir>0?7:8),Math.round(y)-22-8);
 
 // ── The palace ──
@@ -287,3 +262,8 @@ function paintRoofHut(cv){
   r(x0+6,roof-26,14,26,'#4a5260'); r(x0+7,roof-25,12,25,'#05070c');                       // the doorway
   r(x0+19,roof-25,3,25,'#2a303c'); r(x0+20,roof-24,1,23,'#3a4252');                        // the door, swung open
 }
+
+// the three scenes, as the engine's bridge player wants them (engine/bridges.js): how long, what happens when, how to draw, the rain
+BRIDGE_SCENES.city={ len:BR_CITY_LEN, update:t=>cityBridgeSound(t), draw:t=>drawCityBridge(t), rain:t=>cityRain(t) };
+BRIDGE_SCENES.palace={ len:BR_PAL_LEN, update(t){ if(t===290) SND.sfx('jump',0.9); if(t===300) SND.setSong('palace'); }, draw:t=>drawPalaceBridge(t), rain:()=>[0.6,false] };
+BRIDGE_SCENES.mountain={ len:BR_MT_LEN, update(t){ if(t===1) SND.setSong('mountain'); if(t===330) SND.sfx('rumble',0.4); }, draw:t=>drawMountainBridge(t), rain:()=>[0,false] };

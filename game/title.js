@@ -42,14 +42,6 @@ if(document.fonts&&document.fonts.load){
   document.fonts.load('8px "Press Start 2P"').then(f=>{ if(f&&f.length){ FONT_OK=true; LOGO=buildLogo(GAME_TITLE); LOGO_OUTLINE=null; } }).catch(()=>{});
 }
 
-// scaled pixel text with a per-row colour gradient
-function pxs(text,x,y,s,cols){
-  for(const ch of text.toUpperCase()){
-    const rows=(F[ch]||F[' ']).split(',');
-    rows.forEach((r,ry)=>{ ctx.fillStyle=cols[ry]; for(let rx=0;rx<r.length;rx++) if(r[rx]==='1') ctx.fillRect(x+rx*s,y+ry*s,s,s); });
-    x+=(rows[0].length+1)*s;
-  }
-}
 
 const SCROLL_TEXT='          YOUR SHIP, THE KESTREL, CAME DOWN HARD.  HER PARTS LIE SCATTERED ACROSS THE JUNGLE AND THE DROWNED CITY BEYOND.  '+
   'GATHER THEM, PATCH HER UP AND FIND YOUR WAY HOME...          ARROWS OR WASD TO MOVE.  SPACE TO JUMP.  DOWN TO DROP THROUGH LEDGES.  '+
