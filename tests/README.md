@@ -22,6 +22,26 @@ but replace the network calls, so nothing leaves the machine.
 | `log-queen.js` | Play log in the court: hurt causes, Queen events, resets | `hurt by:` shows causes (for example `claw`), `queen events:` lists `round`, `bounce`…; last line `[]` |
 | `log-general.js` | Play log elsewhere: idle and back, pit reset, heart rooms, no false falls in the belly | Rows `idle`, `back`, `reset` with `why:"pit"`, `room` rows; no `reset` rows from the belly |
 
+## Proving a refactor changed nothing
+
+`parity.js` plays 54 scenarios (every level and stage with random and steady input, every level's win and
+end screen, falls, the intro, the bridges, the menus, restarts, the whole Queen fight and ending) with the
+game's randomness seeded and no real-time loop, and records the state and a hash of the screen every few
+frames.
+
+```
+node tests/parity.js tests/out/before.json      # on the old code (e.g. a git worktree of the last commit)
+node tests/parity.js tests/out/after.json       # on the new code
+node tests/parity.js --compare tests/out/before.json tests/out/after.json
+```
+
+Passing looks like `ALL SCENARIOS IDENTICAL`. Two runs of the same code always match, so any difference
+is a real change; the first differing sample is printed. It only proves sameness: after a deliberate
+change to the game, the traces are meant to differ.
+
+Note that `log-queen.js` and `queen-bots.js` use the game's real randomness, so `log-queen.js`'s counts
+(hits, bounces, throws) vary a little from run to run even on unchanged code.
+
 ## Helpers for looking at things
 
 | Script | What it does |

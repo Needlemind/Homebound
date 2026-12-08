@@ -20,13 +20,17 @@ On a phone, play in landscape with the on-screen controls.
 
 ## Files
 - `ARCHITECTURE.md`: how the code is put together (start here); `tests/`: automated checks
-- `index.html`: engine, input, title, HUD and the level list
-- `audio.js`: the music and sound effects, synthesised with Web Audio
-- `intro.js`: the opening scene, the Kestrel coming down
-- `hero.js`, `ship.js`, `title.js`, `bg.js`, `bg2.js`: the spaceman, the Kestrel, the title screen, backgrounds
-- `level1s.js`: Level 1's first encounters: the jelly that becomes his parachute, and the Bloom glimpsed in the cave
-- `level*.js`: one file per level; Level 7 is split into the tower (`level7.js`), the heart (`level7h.js`),
-  the chase (`level7c.js`), the Queen's court (`levelq.js`) and the finale (`levelf.js`)
+- `index.html`: the page; it loads the engine, then the game
+- `engine/`: the reusable engine: the frame, physics, input, menus, saving, abilities, water, lighting
+- `game/`: HOMEBOUND itself
+  - `homebound.js`: the level list and how each level plugs into the engine; scrap, parts, HUD, end screens
+  - `audio.js`: the music and sound effects, synthesised with Web Audio
+  - `intro.js`: the opening scene, the Kestrel coming down
+  - `parachute.js`: the jelly parachute, the game's one power
+  - `ship.js`, `title.js`, `bg.js`, `bg2.js`: the Kestrel, the title screen, backgrounds
+  - `level1.js`, `level1s.js`: Level 1, and its first encounters: the jelly that becomes his parachute, and the Bloom glimpsed in the cave
+  - `level*.js`: one file per level; Level 7 is split into the tower (`level7.js`), the heart (`level7h.js`),
+    the chase (`level7c.js`), the Queen's court (`levelq.js`) and the finale (`levelf.js`)
 
 ## Before release
-Remove the testing passwords CHASE and QUEEN from `tryPass` in `index.html`.
+Remove the testing passwords CHASE and QUEEN from `GAME.password` in `game/homebound.js`.
