@@ -34,6 +34,10 @@ document.addEventListener('pointerup',e=>{
     if(id==='bL'||id==='bR'||(e.target===c&&onPassBtn(e))) openPass(); else startGame(); }
 });
 c.addEventListener('click',()=>{ if(mode==='play'&&canReplay()) advance(); });
+// a game, not a page: no pinch or double-tap zoom (iPhones ignore the viewport's user-scalable=no, so stop the gestures
+// themselves), no text selection, no press-and-hold menu
+for(const ev of ['gesturestart','gesturechange','gestureend','dblclick','selectstart','contextmenu']) document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{ if(e.touches.length>1||e.scale&&e.scale!==1) e.preventDefault(); },{passive:false});
 function hold(el,code){
   el.addEventListener('pointerdown',()=>el.classList.add('down'));
   for(const ev of ['pointerup','pointerleave','pointercancel','touchend','touchcancel']) el.addEventListener(ev,()=>el.classList.remove('down'));

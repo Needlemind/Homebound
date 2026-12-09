@@ -6,7 +6,7 @@
 //
 // To switch it on: paste the web app's address (ending /exec) between the quotes below.
 const LOG_URL = 'https://script.google.com/macros/s/AKfycbzM8EqMDY4twAzPfN6Jx0sB2rZN5gL4uz0BRitADcHV2oclzVi2Ytjgv_ZMXQwlZXtJVw/exec';
-const HB_VERSION = '1.0.6';
+const HB_VERSION = '1.0.7';
 
 const TELE = (() => {
   const on = !!LOG_URL && !/[?&]nolog\b/.test(location.search);

@@ -2,12 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Homebound</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=block">
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
-  html,body{height:100%;background:#000;overflow:hidden;touch-action:manipulation}
+  html,body{height:100%;background:#000;overflow:hidden;touch-action:none;overscroll-behavior:none;
+            user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}   /* a game, not a page: no selecting, no press-and-hold menu, no zoom */
   #wrap{display:grid;grid-template-areas:"c";justify-content:center;align-content:center;
         align-items:center;justify-items:center;width:100vw;height:100vh;height:100dvh;gap:10px}
   canvas{grid-area:c;image-rendering:pixelated;image-rendering:crisp-edges;display:block}

@@ -21,6 +21,7 @@ but replace the network calls, so nothing leaves the machine.
 | `queen-music.js` | The court music starts and changes round by round without audio errors | `ok []` |
 | `log-queen.js` | Play log in the court: hurt causes, Queen events, resets | `hurt by:` shows causes (for example `claw`), `queen events:` lists `round`, `bounce`…; last line `[]` |
 | `log-general.js` | Play log elsewhere: idle and back, pit reset, heart rooms, no false falls in the belly | Rows `idle`, `back`, `reset` with `why:"pit"`, `room` rows; no `reset` rows from the belly |
+| `phone-guards.js` | On emulated iPhone and Android: the pads move and jump, a tap starts the game, and zoom, text selection and the press-and-hold menu are all blocked | Two lines, each with `"moved":66`, `"jumped":true`, every `...Blocked` `true`, `"oneFingerAllowed":true`, `"selectedText":""`, and `[]` |
 
 ## Proving a refactor changed nothing
 
