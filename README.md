@@ -31,6 +31,3 @@ On a phone, play in landscape with the on-screen controls.
   - `level1.js`, `level1s.js`: Level 1, and its first encounters: the jelly that becomes his parachute, and the Bloom glimpsed in the cave
   - `level*.js`: one file per level; Level 7 is split into the tower (`level7.js`), the heart (`level7h.js`),
     the chase (`level7c.js`), the Queen's court (`levelq.js`) and the finale (`levelf.js`)
-
-## Before release
-Remove the testing passwords CHASE and QUEEN from `GAME.password` in `game/homebound.js`.
